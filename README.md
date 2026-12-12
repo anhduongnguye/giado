@@ -4,7 +4,7 @@ Dự án Next.js dùng App Router, TypeScript và Tailwind CSS. Frontend và API
 
 ## Chạy trên máy
 
-Yêu cầu Node.js từ 22.12 trở lên.
+Yêu cầu Node.js từ 22.19 trở lên. Dùng Node.js 24 cho Cloudflare Workers Builds.
 
 ```bash
 npm ci
@@ -18,11 +18,27 @@ npm run dev
 
 Để thử luồng mua hàng, chọn một sản phẩm trên trang chủ, bấm **Mua hàng**, rồi nhập thông tin mẫu để đặt hàng. `POST /api/v1/public/orders` kiểm tra thông tin, tính tổng tiền từ giá mẫu và trả mã `DEMO-…`. Danh mục mẫu nằm trong `src/server/products/demo-products.ts`. API đặt hàng mẫu xử lý dữ liệu trong bộ nhớ và trả kết quả ngay.
 
-Khi chạy `npm run dev` với cả hai biến Supabase còn trống, trang và API dùng dữ liệu mẫu. Khi chạy production, hãy đặt đủ hai biến trên môi trường chạy ứng dụng. Nếu thiếu cấu hình, yêu cầu đọc dữ liệu sẽ báo lỗi và nhật ký server chỉ rõ biến cần đặt.
+Khi chạy `npm run dev` với cả hai biến Supabase còn trống, trang và API dùng dữ liệu mẫu. Để chạy demo trên môi trường production, đặt `STORE_DEMO_MODE=true` và để cả hai biến Supabase trống. Khi kết nối Supabase, đặt đủ cả hai biến trên môi trường chạy ứng dụng.
 
-## Triển khai bản demo
+## Triển khai lên Cloudflare Workers
 
-Import repo vào Vercel với preset Next.js. Đặt biến môi trường production `STORE_DEMO_MODE=true` và để trống cả hai biến Supabase để chạy trang chủ, danh mục và đặt hàng bằng dữ liệu mẫu. Cấu hình Admin do lệnh setup tạo trên máy chỉ áp dụng cho môi trường phát triển. [Triển khai Next.js trên Vercel](https://vercel.com/docs/frameworks/full-stack/nextjs)
+Kết nối repo `anhduongnguye/giado` với Worker tên `giado`. Chọn nhánh `main` và thư mục gốc của repo. Nhập hai lệnh sau trong **Settings → Build**. [Hướng dẫn cấu hình Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)
+
+| Trường | Giá trị |
+| --- | --- |
+| Build command | `npm run cf:build` |
+| Deploy command | `npm run cf:deploy` |
+
+`wrangler.jsonc` bật `STORE_DEMO_MODE` để trang cửa hàng chạy với dữ liệu mẫu khi hai biến Supabase còn trống. Khi dùng Supabase thật, đặt `SUPABASE_URL` và `SUPABASE_PUBLISHABLE_KEY` trong **Settings → Variables and Secrets** của Worker. Để bật Admin demo ở môi trường đó, thêm `ADMIN_DEMO_EMAIL`, `ADMIN_DEMO_PASSWORD_HASH` và `ADMIN_DEMO_SESSION_SECRET` dưới dạng Worker secrets. [Biến môi trường và secrets trên Workers](https://opennext.js.org/cloudflare/howtos/env-vars)
+
+Chạy thử trong runtime Workers trên máy bằng hai lệnh sau.
+
+```bash
+npm run cf:build
+npm run cf:preview
+```
+
+Nếu cần thử đăng nhập Admin trong preview, đặt ba biến Admin vào `.dev.vars` trên máy. Worker dùng Workers Static Assets cho tài nguyên tĩnh và binding `IMAGES` để tối ưu ảnh sản phẩm. OpenNext dùng cấu hình mặc định, không cần bucket R2 hay namespace KV. Bản build Workers tắt Cache Components và Partial Prefetching để tránh lỗi prerender trên các trang Admin. [Cấu hình OpenNext](https://opennext.js.org/cloudflare/get-started) · [Theo dõi hỗ trợ Cache Components](https://github.com/opennextjs/opennextjs-cloudflare/pull/1318)
 
 ## Admin demo
 

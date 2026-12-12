@@ -1,10 +1,11 @@
 import type { NextConfig } from "next";
 
+const buildingForWorkers = process.env.GIADO_WORKERS_BUILD === "1";
+
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
+  cacheComponents: !buildingForWorkers,
   devIndicators: false,
-  partialPrefetching: true,
+  partialPrefetching: !buildingForWorkers,
   async rewrites() {
     return [
       {
