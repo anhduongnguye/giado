@@ -11,8 +11,5 @@
   "images": {
     "binding": "IMAGES"
   },
-  "limits": {
-    "cpu_ms": 30000
-  },
   "keep_vars": true
 }
