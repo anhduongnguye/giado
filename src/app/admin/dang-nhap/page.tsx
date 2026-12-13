@@ -16,10 +16,11 @@ export const metadata: Metadata = {
 async function LoginContent({
   searchParams,
 }: Pick<PageProps<"/admin/dang-nhap">, "searchParams">) {
-  const [{ loi }, rememberedLogin] = await Promise.all([
+  const [{ loi, thongBao }, rememberedLogin] = await Promise.all([
     searchParams,
     getRememberedAdminLogin(),
   ]);
+  const notice = Array.isArray(thongBao) ? thongBao[0] : thongBao;
   const configured = isAdminConfigured();
   const loginError = loi === "invalid";
   const serviceError = loi === "unavailable";
@@ -74,6 +75,11 @@ async function LoginContent({
           <span>Ghi nhớ tài khoản</span>
         </label>
       </div>
+      {notice === "mat-khau-da-doi" && (
+        <p className={styles.notice} role="status">
+          Mật khẩu đã được đổi. Hãy đăng nhập lại bằng mật khẩu mới.
+        </p>
+      )}
       {loginError && configured && (
         <p id="login-error" className={styles.notice} role="alert">
           Tên đăng nhập hoặc mật khẩu chưa đúng.

@@ -2,47 +2,46 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { getRememberedAdminLogin } from "@/server/admin/admin.auth";
-import { getAdminProducts } from "@/server/admin/admin-products.service";
+import { AccountManagementForms } from "@/features/admin-account/components/account-management-forms";
+import { getAdminAccountProfile } from "@/server/admin/admin-account.service";
 
-export const metadata: Metadata = { title: "Tài khoản | Quản trị" };
+export const metadata: Metadata = { title: "Tài khoản quản lý | Quản trị" };
 
 async function AccountDetails() {
-  const products = await getAdminProducts();
-  if (!products) redirect("/admin/dang-nhap");
-  const username = await getRememberedAdminLogin();
+  const account = await getAdminAccountProfile();
+  if (!account) redirect("/admin/dang-nhap");
 
   return (
     <div className="space-y-6">
-      <dl className="grid max-w-md gap-4 rounded-xl border border-neutral-200 bg-white p-6">
+      <dl className="grid gap-4 rounded-xl border border-neutral-200 bg-white p-6 sm:grid-cols-2">
         <div className="space-y-1">
           <dt className="text-sm text-neutral-500">Tên đăng nhập</dt>
-          <dd className="font-medium">
-            {username || "Chưa ghi nhớ tên đăng nhập"}
-          </dd>
+          <dd className="font-medium">{account.username}</dd>
         </div>
         <div className="space-y-1">
-          <dt className="text-sm text-neutral-500">Mật khẩu</dt>
-          <dd className="text-neutral-600">
-            Quản lý trong Supabase, bảng accounts. Đổi mật khẩu sẽ thu hồi các
-            phiên đăng nhập cũ.
+          <dt className="text-sm text-neutral-500">Ngày tạo tài khoản</dt>
+          <dd className="font-medium">
+            {new Date(account.createdAt).toLocaleDateString("vi-VN", {
+              timeZone: "Asia/Ho_Chi_Minh",
+            })}
           </dd>
         </div>
       </dl>
+      <AccountManagementForms account={account} />
     </div>
   );
 }
 
 export default function AdminAccountPage() {
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6">
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold">Tài khoản</h1>
+        <h1 className="text-2xl font-semibold">Tài khoản quản lý</h1>
         <p className="text-sm text-neutral-600">
-          Thông tin tài khoản quản trị đang đăng nhập.
+          Quản lý hồ sơ và mật khẩu của tài khoản đang đăng nhập.
         </p>
       </header>
-      <Suspense fallback={<p role="status">Đang tải tài khoản…</p>}>
+      <Suspense fallback={<p role="status">Đang tải thông tin tài khoản…</p>}>
         <AccountDetails />
       </Suspense>
       <Link

@@ -4,7 +4,11 @@ import { createHash } from "node:crypto";
 import { jwtVerify, SignJWT } from "jose";
 import { cookies } from "next/headers";
 import { cache } from "react";
-import { findActiveAccountByUsername } from "./accounts.repository";
+import type { AdminAccountProfile } from "@/features/admin-account/account.types";
+import {
+  findActiveAccountByUsername,
+  findActiveAccountProfileByUsername,
+} from "./accounts.repository";
 import { passwordHashPattern, verifyPassword } from "./password";
 
 export const ADMIN_SESSION_COOKIE = "gia_do_demo_admin";
@@ -106,6 +110,32 @@ export const hasAdminSession = cache(async () => {
   const token = (await cookies()).get(ADMIN_SESSION_COOKIE)?.value;
   return verifyAdminSession(token);
 });
+
+export const getCurrentAdminAccount = cache(
+  async (): Promise<AdminAccountProfile | null> => {
+    const token = (await cookies()).get(ADMIN_SESSION_COOKIE)?.value;
+    if (!(await verifyAdminSession(token))) return null;
+
+    const claims = token ? await verifyToken(token) : null;
+    if (!claims) return null;
+
+    try {
+      const account = await findActiveAccountProfileByUsername(claims.username);
+      if (!account) return null;
+      return {
+        id: account.id,
+        username: account.username,
+        displayName: account.display_name,
+        phone: account.phone,
+        email: account.email,
+        createdAt: account.created_at,
+      };
+    } catch (error) {
+      console.error("Admin account profile lookup failed", error);
+      return null;
+    }
+  },
+);
 
 export async function startAdminSession(
   login: FormDataEntryValue | null,

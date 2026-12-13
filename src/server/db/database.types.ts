@@ -19,24 +19,33 @@ export type Database = {
       accounts: {
         Row: {
           created_at: string;
+          display_name: string;
+          email: string | null;
           id: string;
           is_active: boolean;
           password: string;
+          phone: string | null;
           username: string;
         };
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          display_name?: string;
+          email?: string | null;
           id?: string;
           is_active?: boolean;
           password: string;
+          phone?: string | null;
           username: string;
         };
         Update: {
           created_at?: string;
+          display_name?: string;
+          email?: string | null;
           id?: string;
           is_active?: boolean;
           password?: string;
+          phone?: string | null;
           username?: string;
         };
         Relationships: [];
