@@ -161,7 +161,7 @@ export async function createOrder(
   input: unknown,
 ): Promise<{ status: number; body: OrderResponse }> {
   const result = validateOrder(input);
-  if (!("args" in result)) {
+  if (result.args === undefined) {
     return { status: 400, body: { message: result.message } };
   }
 
