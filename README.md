@@ -4,7 +4,7 @@ Dự án Next.js dùng App Router, TypeScript và Tailwind CSS. Frontend và API
 
 ## Chạy trên máy
 
-Yêu cầu Node.js từ 22.19 trở lên. Dùng Node.js 24 cho Cloudflare Workers Builds.
+Yêu cầu Node.js từ 22.19 trở lên. Dùng Node.js 24 cho Cloudflare Workers Builds. Tạo `.env.local` theo phần [kết nối Supabase](#kết-nối-supabase) trước khi chạy ứng dụng.
 
 ```bash
 npm ci
@@ -13,12 +13,10 @@ npm run dev
 
 - [Trang giới thiệu](http://localhost:3000/) hiển thị tên và mô tả cửa hàng.
 - [Trang sản phẩm](http://localhost:3000/san-pham) thuộc khu vực Public.
-- [Trang quản trị](http://localhost:3000/admin) yêu cầu đăng nhập để xem danh sách và chi tiết sản phẩm mẫu.
+- [Trang quản trị](http://localhost:3000/admin) yêu cầu đăng nhập để xem danh sách và chi tiết sản phẩm.
 - [GET /api/v1/public/store](http://localhost:3000/api/v1/public/store) trả về thông tin cửa hàng dưới dạng JSON. Đường dẫn `/api/v1/store` cùng trỏ tới API này.
 
-Để thử luồng mua hàng, chọn một sản phẩm trên trang chủ, bấm **Mua hàng**, rồi nhập thông tin mẫu để đặt hàng. `POST /api/v1/public/orders` kiểm tra thông tin, tính tổng tiền từ giá mẫu và trả mã `DEMO-…`. Danh mục mẫu nằm trong `src/server/products/demo-products.ts`. API đặt hàng mẫu xử lý dữ liệu trong bộ nhớ và trả kết quả ngay.
-
-Khi chạy `npm run dev` với cả hai biến Supabase còn trống, trang và API dùng dữ liệu mẫu. Để chạy demo trên môi trường production, đặt `STORE_DEMO_MODE=true` và để cả hai biến Supabase trống. Khi kết nối Supabase, đặt đủ cả hai biến trên môi trường chạy ứng dụng.
+`POST /api/v1/public/orders` kiểm tra thông tin nhận hàng và gửi yêu cầu tới `place_order` trong Supabase. Hàm này lấy giá đang công bố, lưu tên và đơn giá tại thời điểm đặt, rồi trả mã `GD-…`. Nếu trình duyệt gửi lại cùng mã yêu cầu, hàm trả đơn đã lưu. Xem các đơn đã lưu trong **Supabase → Table Editor → `orders`**.
 
 ## Triển khai lên Cloudflare Workers
 
@@ -29,7 +27,7 @@ Kết nối repo `anhduongnguye/giado` với Worker tên `giado`. Chọn nhánh 
 | Build command | `npm run cf:build` |
 | Deploy command | `npm run cf:deploy` |
 
-`wrangler.jsonc` bật `STORE_DEMO_MODE` để trang cửa hàng chạy với dữ liệu mẫu khi hai biến Supabase còn trống. Khi dùng Supabase thật, đặt `SUPABASE_URL` và `SUPABASE_PUBLISHABLE_KEY` trong **Settings → Variables and Secrets** của Worker. Để bật Admin demo ở môi trường đó, thêm `ADMIN_DEMO_EMAIL`, `ADMIN_DEMO_PASSWORD_HASH` và `ADMIN_DEMO_SESSION_SECRET` dưới dạng Worker secrets. [Biến môi trường và secrets trên Workers](https://opennext.js.org/cloudflare/howtos/env-vars)
+Đặt `SUPABASE_URL` và `SUPABASE_PUBLISHABLE_KEY` trong **Settings → Variables and Secrets** của Worker. Đặt `SUPABASE_SECRET_KEY` và `ADMIN_SESSION_SECRET` dưới dạng Worker secrets. Tài khoản Admin đăng nhập bằng tên đăng nhập và mật khẩu lưu trong bảng `accounts` của Supabase. [Biến môi trường và secrets trên Workers](https://opennext.js.org/cloudflare/howtos/env-vars)
 
 Chạy thử trong runtime Workers trên máy bằng hai lệnh sau.
 
@@ -38,18 +36,19 @@ npm run cf:build
 npm run cf:preview
 ```
 
-Nếu cần thử đăng nhập Admin trong preview, đặt ba biến Admin vào `.dev.vars` trên máy. Worker dùng Workers Static Assets cho tài nguyên tĩnh và binding `IMAGES` để tối ưu ảnh sản phẩm. OpenNext dùng cấu hình mặc định, không cần bucket R2 hay namespace KV. Bản build Workers tắt Cache Components và Partial Prefetching để tránh lỗi prerender trên các trang Admin. [Cấu hình OpenNext](https://opennext.js.org/cloudflare/get-started) · [Theo dõi hỗ trợ Cache Components](https://github.com/opennextjs/opennextjs-cloudflare/pull/1318)
+Đặt biến Supabase và Admin vào `.dev.vars` để thử trong Workers preview. Worker dùng Workers Static Assets cho tài nguyên tĩnh và binding `IMAGES` để tối ưu ảnh sản phẩm. Bản build Workers tắt Cache Components và Partial Prefetching để tránh lỗi prerender trên các trang Admin. [Cấu hình OpenNext](https://opennext.js.org/cloudflare/get-started) · [Theo dõi hỗ trợ Cache Components](https://github.com/opennextjs/opennextjs-cloudflare/pull/1318)
 
-## Admin demo
+## Admin
+
+Tài khoản Admin nằm trong bảng `accounts` của Supabase, không cấu hình trên máy. Migration `20261212010000_create_accounts.sql` tạo bảng, còn tài khoản đầu tiên cần tạo thủ công: mở **Supabase → SQL Editor**, chạy câu lệnh sinh `password` bằng scrypt bên dưới rồi chèn dòng tương ứng vào `accounts`. Không đưa mật khẩu thật vào migration hay repo. Đổi mật khẩu bằng cách cập nhật `password`; trigger tự thu hồi toàn bộ phiên cũ của tài khoản đó.
 
 ```bash
-npm run admin:demo:setup
-npm run dev
+node -e 'const { randomBytes, scryptSync } = require("node:crypto"); const s = randomBytes(16); console.log(s.toString("hex") + ":" + scryptSync(process.argv[1], s, 64).toString("hex"))' 'MAT_KHAU_MOI'
 ```
 
-Lệnh setup tạo tài khoản `admin@example.test` cùng mật khẩu ngẫu nhiên và in mật khẩu một lần. Cấu hình nằm trong `.env.development.local` với hash mật khẩu và khóa ký phiên. Trong trang [Admin](http://localhost:3000/admin), đăng nhập để xem `/admin/san-pham` rồi bấm tên sản phẩm để mở chi tiết. Phiên hết hạn sau hai giờ và được lưu bằng cookie HttpOnly. Nút **Đăng xuất** xóa cookie của trình duyệt.
+Khi phát triển trên máy, đặt `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` và `ADMIN_SESSION_SECRET` trong `.env.local`. `ADMIN_SESSION_SECRET` là chuỗi ngẫu nhiên 32 byte mã hóa base64url, tạo bằng `openssl rand -base64 32 | tr '+/' '-_' | tr -d '='`, rồi chạy `npm run dev`. Thiếu hoặc sai khóa này thì log server báo lỗi và trang đăng nhập báo tài khoản đang chờ cấu hình. Nếu website chạy sau proxy, đặt thêm `SITE_URL` để kiểm tra Origin. Trong trang [Admin](http://localhost:3000/admin), đăng nhập bằng tên đăng nhập và mật khẩu đã lưu trong `accounts` để xem `/admin/san-pham` rồi bấm tên sản phẩm để mở chi tiết. Phiên đăng nhập hết hạn sau hai giờ. Tùy chọn **Ghi nhớ tên đăng nhập** lưu tên đã dùng trong trình duyệt trong 30 ngày.
 
-Các route đăng nhập và đăng xuất nằm dưới `/api/v1/admin/auth/`. `GET /api/v1/admin/products` và các trang sản phẩm Admin dùng chung bước xác minh phiên ở server. Danh mục dùng dữ liệu mẫu của cửa hàng. [Quản lý phiên trong Next.js](https://nextjs.org/docs/app/guides/authentication#session-management)
+Các route đăng nhập và đăng xuất nằm dưới `/api/v1/admin/auth/`. `GET /api/v1/admin/products` và các trang sản phẩm Admin xác minh phiên ở server trước khi đọc danh mục: mỗi yêu cầu kiểm tra lại tài khoản còn hoạt động và mật khẩu không đổi, nên đổi mật khẩu hoặc tắt tài khoản có hiệu lực ngay. Mật khẩu được hash bằng scrypt với salt riêng cho từng tài khoản; API chỉ dùng `SUPABASE_SECRET_KEY` để đọc bảng `accounts`. [Quản lý phiên trong Next.js](https://nextjs.org/docs/app/guides/authentication#session-management)
 
 ## Thêm chức năng
 
@@ -63,35 +62,37 @@ Các route đăng nhập và đăng xuất nằm dưới `/api/v1/admin/auth/`. 
 | Nghiệp vụ | `src/server/<tính-năng>/*.service.ts` | Kiểm tra và áp dụng quy tắc về giá, tồn kho hoặc đơn hàng |
 | Truy vấn | `src/server/<tính-năng>/*.repository.ts` | Đọc hoặc ghi bảng qua Supabase client |
 | Kết nối và kiểu database | `src/server/db/` | Dùng `client.ts` trong repository và chạy `npm run db:types` khi schema đổi |
-| Schema và dữ liệu mẫu | `supabase/migrations/`, `supabase/seed.sql` | Tạo bảng, cấp quyền, đặt RLS và thêm bản ghi mẫu |
+| Cấu hình và schema | `supabase/config.jsonc`, `supabase/migrations/` | Cấu hình CLI, tạo bảng, cấp quyền và đặt chính sách RLS |
 
-Các trang Public dùng `src/app/(public)/layout.tsx`. Các trang dưới `/admin` dùng `src/app/admin/layout.tsx`. Cả hai cùng dùng layout gốc. Khi thêm chức năng quản trị, kiểm tra quyền trên server ở từng thao tác đọc hoặc ghi. [Layout trong Next.js](https://nextjs.org/docs/app/getting-started/layouts-and-pages) · [Phân quyền trong Next.js](https://nextjs.org/docs/app/guides/authentication)
+Các trang Public dùng `src/app/(public)/layout.tsx`. Các trang quản trị đã đăng nhập dùng `src/app/admin/(dashboard)/layout.tsx`. Trang đăng nhập có bố cục riêng trong `src/app/admin/dang-nhap/`. Khi thêm chức năng quản trị, kiểm tra quyền trên server ở từng thao tác đọc hoặc ghi. [Layout trong Next.js](https://nextjs.org/docs/app/getting-started/layouts-and-pages) · [Phân quyền trong Next.js](https://nextjs.org/docs/app/guides/authentication)
 
 Ở trang giới thiệu, Server Component gọi `getStoreProfile()`. API `/api/v1/public/store` cũng dùng hàm này. Service chọn hồ sơ cửa hàng, repository lấy các trường công khai, rồi component nhận tên và mô tả để hiển thị. [Hướng dẫn Next.js về Route Handlers và Server Components](https://nextjs.org/docs/app/guides/backend-for-frontend#server-components)
 
-## Kết nối dữ liệu thật trên Supabase
+## Kết nối Supabase
 
-1. Tạo hoặc chọn dự án Supabase dành cho website. Trong Supabase Dashboard, lấy Project URL và Publishable key.
-2. Sao chép `.env.example` thành `.env.local` và điền hai biến sau.
+1. Tạo hoặc chọn dự án Supabase dành cho website. Trong Supabase Dashboard, mở **Connect** để lấy Project URL và Publishable key.
+2. Từ thư mục dự án, liên kết Supabase CLI rồi chạy migration. Thay `YOUR_PROJECT_REF` bằng mã project, là phần trước `.supabase.co` trong Project URL. Kiểm tra tên migration trong kết quả `--dry-run` trước khi áp dụng. [Quy trình Supabase CLI](https://supabase.com/docs/guides/local-development/cli-workflows#pushing-to-a-remote-project)
+
+   ```bash
+   npx supabase@3.6.0 login
+   npx supabase@3.6.0 link --project-ref YOUR_PROJECT_REF
+   npx supabase@3.6.0 db push --remote --dry-run
+   npx supabase@3.6.0 db push --remote
+   npm run db:types
+   ```
+
+3. Trong Supabase **Table Editor → `store_profiles`**, thêm dòng `slug = 'main'` với tên và mô tả cửa hàng.
+4. Để chạy trên máy, sao chép `.env.example` thành `.env.local` và điền các biến sau. Khởi động lại `npm run dev` để nạp cấu hình. Giữ `SUPABASE_SECRET_KEY` trong môi trường server. [Hướng dẫn khóa Supabase](https://supabase.com/docs/guides/getting-started/api-keys)
 
    ```dotenv
    SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
    SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+   SUPABASE_SECRET_KEY=sb_secret_...
    ```
 
-3. Từ thư mục dự án, khởi tạo CLI một lần rồi áp dụng migration. Thay `YOUR_PROJECT_REF` bằng mã của dự án Supabase đã chọn. Lệnh dưới đây kèm dữ liệu mẫu cho môi trường phát triển. [Quy trình Supabase CLI](https://supabase.com/docs/guides/local-development/cli-workflows#pushing-to-a-remote-project)
+5. Để kết nối website đang triển khai, cấu hình các biến Supabase trên Worker rồi mở `/api/v1/public/store` để kiểm tra tên và mô tả. [Cấu hình biến runtime trên Cloudflare](https://developers.cloudflare.com/workers/configuration/environment-variables/#add-environment-variables-via-the-dashboard)
 
-   ```bash
-   npx supabase@3.6.0 init
-   npx supabase@3.6.0 login
-   npx supabase@3.6.0 link --project-ref YOUR_PROJECT_REF
-   npx supabase@3.6.0 db push --remote --include-seed
-   npm run db:types
-   ```
-
-4. Khởi động lại `npm run dev`. Bạn có thể đổi `name` và `description` của bản ghi có `slug = 'main'` trong bảng `store_profiles` để kiểm tra trang và API đang đọc dữ liệu thật.
-
-Migration mẫu chỉ cấp quyền đọc ba cột công khai của hồ sơ cửa hàng. RLS giới hạn bản ghi công khai ở `slug = 'main'`. Khi thêm bảng, đặt quyền và chính sách RLS cho bảng trong migration tương ứng. [Tài liệu Supabase về quyền Data API và RLS](https://supabase.com/docs/guides/api/securing-your-api)
+Thêm sản phẩm thật trong **Supabase → Table Editor → `products`**. Điền `slug`, `name` và `price` theo VND, rồi bật `is_active` khi muốn mở bán. Có thể bổ sung `summary`, `description`, `features`, `image` và `image_alt`. Ảnh có thể lấy từ `public/images/products/` của dự án hoặc một URL công khai trong bucket Supabase Storage `product-images`. RLS cho khách đọc sản phẩm mở bán. Thông tin liên hệ và địa chỉ nằm trong `orders`, bảng dành cho truy cập phía server. [Quyền Data API và RLS](https://supabase.com/docs/guides/api/securing-your-api)
 
 ## Kiểm tra trước khi triển khai
 

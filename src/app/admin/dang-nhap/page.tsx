@@ -1,6 +1,13 @@
+import "@fontsource/be-vietnam-pro/300.css";
+import "@fontsource/be-vietnam-pro/400.css";
+import "@fontsource/be-vietnam-pro/600.css";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { isDemoAdminConfigured } from "@/server/admin/demo-admin.auth";
+import {
+  getRememberedAdminLogin,
+  isAdminConfigured,
+} from "@/server/admin/admin.auth";
+import styles from "./login.module.css";
 
 export const metadata: Metadata = {
   title: "Đăng nhập quản trị | Giá đỡ điện thoại",
@@ -9,49 +16,80 @@ export const metadata: Metadata = {
 async function LoginContent({
   searchParams,
 }: Pick<PageProps<"/admin/dang-nhap">, "searchParams">) {
-  const { loi } = await searchParams;
-
-  if (!isDemoAdminConfigured()) {
-    return (
-      <p className="text-sm text-neutral-600">
-        Tài khoản quản trị demo đang chờ cấu hình trên máy chạy dự án.
-      </p>
-    );
-  }
+  const [{ loi }, rememberedLogin] = await Promise.all([
+    searchParams,
+    getRememberedAdminLogin(),
+  ]);
+  const configured = isAdminConfigured();
+  const loginError = loi === "invalid";
+  const serviceError = loi === "unavailable";
 
   return (
-    <form className="space-y-5" method="post" action="/api/v1/admin/auth/login">
-      <label className="block space-y-2 text-sm font-medium">
-        <span>Email</span>
+    <form
+      className={styles.form}
+      method="post"
+      action="/api/v1/admin/auth/login"
+    >
+      <label className={styles.field}>
         <input
-          className="block w-full rounded-lg border border-neutral-300 px-3 py-2.5 font-normal focus:border-blue-700 focus:outline-2 focus:outline-blue-700"
-          name="email"
-          type="email"
+          className={styles.input}
+          name="username"
+          type="text"
           autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder="Tài khoản"
+          defaultValue={rememberedLogin}
           maxLength={254}
+          aria-describedby={
+            loginError || serviceError ? "login-error" : undefined
+          }
+          disabled={!configured}
           required
         />
       </label>
-      <label className="block space-y-2 text-sm font-medium">
-        <span>Mật khẩu</span>
+      <label className={styles.field}>
         <input
-          className="block w-full rounded-lg border border-neutral-300 px-3 py-2.5 font-normal focus:border-blue-700 focus:outline-2 focus:outline-blue-700"
+          className={styles.input}
           name="password"
           type="password"
           autoComplete="current-password"
+          placeholder="Mật khẩu"
           maxLength={128}
+          aria-describedby={
+            loginError || serviceError ? "login-error" : undefined
+          }
+          disabled={!configured}
           required
         />
       </label>
-      {loi === "invalid" && (
-        <p className="text-sm text-red-700" role="alert">
-          Email hoặc mật khẩu chưa đúng.
+      <div className={styles.extra}>
+        <label className={styles.remember}>
+          <input
+            type="checkbox"
+            name="rememberLogin"
+            defaultChecked={Boolean(rememberedLogin)}
+            disabled={!configured}
+          />
+          <span>Ghi nhớ tài khoản</span>
+        </label>
+      </div>
+      {loginError && configured && (
+        <p id="login-error" className={styles.notice} role="alert">
+          Tên đăng nhập hoặc mật khẩu chưa đúng.
         </p>
       )}
-      <button
-        className="w-full rounded-lg bg-blue-700 px-5 py-3 font-medium text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700"
-        type="submit"
-      >
+      {serviceError && configured && (
+        <p id="login-error" className={styles.notice} role="alert">
+          Chưa thể kiểm tra tài khoản. Vui lòng thử lại.
+        </p>
+      )}
+      {!configured && (
+        <p className={styles.notice} role="status">
+          Tài khoản quản trị đang chờ cấu hình.
+        </p>
+      )}
+      <button className={styles.submit} type="submit" disabled={!configured}>
         Đăng nhập
       </button>
     </form>
@@ -62,22 +100,28 @@ export default function AdminLoginPage({
   searchParams,
 }: PageProps<"/admin/dang-nhap">) {
   return (
-    <main className="mx-auto max-w-md px-6 py-14 sm:py-20">
-      <section
-        aria-labelledby="login-title"
-        className="space-y-6 rounded-2xl border border-neutral-200 p-6 sm:p-8"
-      >
-        <div className="space-y-2">
-          <h1 id="login-title" className="text-2xl font-semibold">
-            Đăng nhập quản trị
-          </h1>
-          <p className="text-sm text-neutral-600">
-            Dùng tài khoản Admin demo để xem sản phẩm mẫu.
-          </p>
+    <main className={styles.screen}>
+      <section aria-labelledby="login-title" className={styles.panel}>
+        <header className={styles.heading}>
+          <div className={styles.brand}>
+            <span className={styles.brandMark} aria-hidden="true">
+              G
+            </span>
+            <span>giado.vn</span>
+          </div>
+          <h1 id="login-title">Đăng nhập quản trị</h1>
+        </header>
+        <div className={styles.formRegion}>
+          <Suspense
+            fallback={
+              <p className={styles.loading} role="status">
+                Đang tải biểu mẫu…
+              </p>
+            }
+          >
+            <LoginContent searchParams={searchParams} />
+          </Suspense>
         </div>
-        <Suspense fallback={<p role="status">Đang tải biểu mẫu…</p>}>
-          <LoginContent searchParams={searchParams} />
-        </Suspense>
       </section>
     </main>
   );

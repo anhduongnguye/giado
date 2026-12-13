@@ -1,3 +1,5 @@
+import type { ProductCategorySlug } from "@/features/products/product-categories";
+
 export type Json =
   | string
   | number
@@ -7,8 +9,248 @@ export type Json =
   | Json[];
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.1";
+  };
   public: {
     Tables: {
+      accounts: {
+        Row: {
+          created_at: string;
+          id: string;
+          is_active: boolean;
+          password: string;
+          username: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          password: string;
+          username: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          password?: string;
+          username?: string;
+        };
+        Relationships: [];
+      };
+      posts: {
+        Row: {
+          category: string;
+          content: Json;
+          cover_image: string;
+          cover_image_alt: string;
+          created_at: string;
+          excerpt: string;
+          id: string;
+          is_published: boolean;
+          published_at: string;
+          slug: string;
+          title: string;
+        };
+        Insert: {
+          category: string;
+          content: Json;
+          cover_image: string;
+          cover_image_alt: string;
+          created_at?: string;
+          excerpt: string;
+          id?: string;
+          is_published?: boolean;
+          published_at?: string;
+          slug: string;
+          title: string;
+        };
+        Update: {
+          category?: string;
+          content?: Json;
+          cover_image?: string;
+          cover_image_alt?: string;
+          created_at?: string;
+          excerpt?: string;
+          id?: string;
+          is_published?: boolean;
+          published_at?: string;
+          slug?: string;
+          title?: string;
+        };
+        Relationships: [];
+      };
+      admin_sessions: {
+        Row: {
+          account_id: string;
+          created_at: string;
+          expires_at: string;
+          token_hash: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_id: string;
+          created_at?: string;
+          expires_at: string;
+          token_hash: string;
+        };
+        Update: {
+          account_id?: string;
+          created_at?: string;
+          expires_at?: string;
+          token_hash?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "admin_sessions_account_id_fkey";
+            columns: ["account_id"];
+            isOneToOne: false;
+            referencedRelation: "accounts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      orders: {
+        Row: {
+          address: string;
+          code: string;
+          created_at: string;
+          full_name: string;
+          id: string;
+          phone: string;
+          product_id: string;
+          product_name: string;
+          product_slug: string;
+          quantity: number;
+          total: number | null;
+          unit_price: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          address: string;
+          code?: string;
+          created_at?: string;
+          full_name: string;
+          id: string;
+          phone: string;
+          product_id: string;
+          product_name: string;
+          product_slug: string;
+          quantity: number;
+          total?: never;
+          unit_price: number;
+        };
+        Update: {
+          address?: string;
+          code?: string;
+          created_at?: string;
+          full_name?: string;
+          id?: string;
+          phone?: string;
+          product_id?: string;
+          product_name?: string;
+          product_slug?: string;
+          quantity?: number;
+          total?: never;
+          unit_price?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "orders_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      products: {
+        Row: {
+          category: ProductCategorySlug;
+          created_at: string;
+          description: string;
+          features: string[];
+          id: string;
+          image: string | null;
+          image_alt: string;
+          is_active: boolean;
+          name: string;
+          price: number | null;
+          slug: string;
+          summary: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          category?: ProductCategorySlug;
+          created_at?: string;
+          description?: string;
+          features?: string[];
+          id?: string;
+          image?: string | null;
+          image_alt?: string;
+          is_active?: boolean;
+          name: string;
+          price?: number | null;
+          slug: string;
+          summary?: string;
+        };
+        Update: {
+          category?: ProductCategorySlug;
+          created_at?: string;
+          description?: string;
+          features?: string[];
+          id?: string;
+          image?: string | null;
+          image_alt?: string;
+          is_active?: boolean;
+          name?: string;
+          price?: number | null;
+          slug?: string;
+          summary?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "products_category_fkey";
+            columns: ["category"];
+            isOneToOne: false;
+            referencedRelation: "product_categories";
+            referencedColumns: ["slug"];
+          },
+        ];
+      };
+      product_categories: {
+        Row: {
+          created_at: string;
+          description: string;
+          is_active: boolean;
+          label: string;
+          name: string;
+          slug: string;
+          sort_order: number;
+        };
+        Insert: {
+          created_at?: string;
+          description?: string;
+          is_active?: boolean;
+          label?: string;
+          name: string;
+          slug: string;
+          sort_order?: number;
+        };
+        Update: {
+          created_at?: string;
+          description?: string;
+          is_active?: boolean;
+          label?: string;
+          name?: string;
+          slug?: string;
+          sort_order?: number;
+        };
+        Relationships: [];
+      };
       store_profiles: {
         Row: {
           description: string;
@@ -33,7 +275,22 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      place_order: {
+        Args: {
+          delivery_address: string;
+          recipient_name: string;
+          recipient_phone: string;
+          request_id: string;
+          requested_quantity: number;
+          requested_slug: string;
+        };
+        Returns: {
+          code: string;
+          product_name: string;
+          quantity: number;
+          total: number;
+        }[];
+      };
     };
     Enums: {
       [_ in never]: never;

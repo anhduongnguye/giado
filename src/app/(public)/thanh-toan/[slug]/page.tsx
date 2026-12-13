@@ -1,25 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { LatestBlogPosts } from "@/features/blog/components/latest-blog-posts";
 import { CheckoutForm } from "@/features/checkout/components/checkout-form";
-import { demoProducts, findDemoProduct } from "@/server/products/demo-products";
+import { findActiveProduct } from "@/server/products/products.repository";
 
 export const metadata: Metadata = { title: "Đặt hàng | Giá đỡ điện thoại" };
 
-export function generateStaticParams() {
-  return demoProducts.map(({ slug }) => ({ slug }));
-}
-
-export default async function CheckoutPage({
+async function CheckoutContent({
   params,
-}: PageProps<"/thanh-toan/[slug]">) {
+}: Pick<PageProps<"/thanh-toan/[slug]">, "params">) {
+  await connection();
   const { slug } = await params;
-  const product = findDemoProduct(slug);
+  const product = await findActiveProduct(slug);
 
   if (!product) notFound();
 
   return (
-    <main className="mx-auto max-w-5xl space-y-7 px-6 py-10 sm:py-14">
+    <>
       <Link
         className="text-sm font-medium text-blue-700 hover:underline"
         href={`/san-pham/${product.slug}`}
@@ -29,7 +29,7 @@ export default async function CheckoutPage({
       <header className="space-y-2">
         <h1 className="text-3xl font-semibold sm:text-4xl">Đặt hàng</h1>
         <p className="text-neutral-600">
-          Bạn có thể dùng thông tin mẫu để thử đặt hàng.
+          Điền thông tin để cửa hàng liên hệ giao hàng.
         </p>
       </header>
       <CheckoutForm
@@ -39,6 +39,21 @@ export default async function CheckoutPage({
           price: product.price,
         }}
       />
-    </main>
+    </>
+  );
+}
+
+export default function CheckoutPage({
+  params,
+}: PageProps<"/thanh-toan/[slug]">) {
+  return (
+    <>
+      <main className="mx-auto max-w-5xl space-y-7 px-6 py-10 sm:py-14">
+        <Suspense fallback={<p role="status">Đang tải thông tin đặt hàng…</p>}>
+          <CheckoutContent params={params} />
+        </Suspense>
+      </main>
+      <LatestBlogPosts />
+    </>
   );
 }

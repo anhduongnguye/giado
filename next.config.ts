@@ -6,6 +6,16 @@ const nextConfig: NextConfig = {
   cacheComponents: !buildingForWorkers,
   devIndicators: false,
   partialPrefetching: !buildingForWorkers,
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "*.supabase.co",
+        pathname: "/storage/v1/object/public/product-images/**",
+        search: "",
+      },
+    ],
+  },
   async rewrites() {
     return [
       {

@@ -2,34 +2,42 @@ import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./database.types";
 
-let client: SupabaseClient<Database> | undefined;
+let publicClient: SupabaseClient<Database> | undefined;
+let privilegedClient: SupabaseClient<Database> | undefined;
 
-export function getSupabaseClient() {
-  if (client) return client;
-
+function createDatabaseClient(key: string) {
   const url = process.env.SUPABASE_URL?.trim();
-  const key = process.env.SUPABASE_PUBLISHABLE_KEY?.trim();
-  const allowDemo =
-    process.env.NODE_ENV === "development" ||
-    process.env.STORE_DEMO_MODE === "true";
+  if (!url) throw new Error("Thiếu cấu hình SUPABASE_URL.");
 
-  if (allowDemo && !url && !key) {
-    return null;
-  }
-
-  if (!url || !key) {
-    throw new Error(
-      "Thiếu cấu hình Supabase. Hãy đặt SUPABASE_URL và SUPABASE_PUBLISHABLE_KEY.",
-    );
-  }
-
-  client = createClient<Database>(url, key, {
+  return createClient<Database>(url, key, {
     auth: {
       autoRefreshToken: false,
       detectSessionInUrl: false,
       persistSession: false,
     },
   });
+}
 
-  return client;
+export function getSupabaseClient() {
+  if (publicClient) return publicClient;
+
+  const key = process.env.SUPABASE_PUBLISHABLE_KEY?.trim();
+  if (!key?.startsWith("sb_publishable_")) {
+    throw new Error("Thiếu cấu hình SUPABASE_PUBLISHABLE_KEY hợp lệ.");
+  }
+
+  publicClient = createDatabaseClient(key);
+  return publicClient;
+}
+
+export function getPrivilegedSupabaseClient() {
+  if (privilegedClient) return privilegedClient;
+
+  const key = process.env.SUPABASE_SECRET_KEY?.trim();
+  if (!key?.startsWith("sb_secret_")) {
+    throw new Error("Thiếu cấu hình SUPABASE_SECRET_KEY hợp lệ.");
+  }
+
+  privilegedClient = createDatabaseClient(key);
+  return privilegedClient;
 }

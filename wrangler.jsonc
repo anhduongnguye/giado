@@ -11,8 +11,8 @@
   "images": {
     "binding": "IMAGES"
   },
-  "keep_vars": true,
-  "vars": {
-    "STORE_DEMO_MODE": "true"
-  }
+  "limits": {
+    "cpu_ms": 30000
+  },
+  "keep_vars": true
 }

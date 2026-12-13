@@ -1,8 +1,10 @@
-export type DemoOrder = {
+export const MAX_ORDER_QUANTITY = 2_147_483_647;
+
+export type OrderConfirmation = {
   code: string;
   productName: string;
   quantity: number;
   total: number;
 };
 
-export type DemoOrderResponse = { data: DemoOrder } | { message: string };
+export type OrderResponse = { data: OrderConfirmation } | { message: string };

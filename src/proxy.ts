@@ -1,13 +1,13 @@
 import { type NextRequest, NextResponse } from "next/server";
 import {
-  DEMO_ADMIN_COOKIE,
-  verifyDemoAdminSession,
-} from "@/server/admin/demo-admin.auth";
+  ADMIN_SESSION_COOKIE,
+  verifyAdminSession,
+} from "@/server/admin/admin.auth";
 
 export async function proxy(request: NextRequest) {
   const isLoginPage = request.nextUrl.pathname === "/admin/dang-nhap";
-  const authenticated = await verifyDemoAdminSession(
-    request.cookies.get(DEMO_ADMIN_COOKIE)?.value,
+  const authenticated = await verifyAdminSession(
+    request.cookies.get(ADMIN_SESSION_COOKIE)?.value,
   );
 
   if (isLoginPage && authenticated) {

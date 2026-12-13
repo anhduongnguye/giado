@@ -1,0 +1,15 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "gia-do-dien-thoai",
+  "api": {
+    "auto_expose_new_tables": false
+  },
+  "db": {
+    "migrations": {
+      "enabled": true
+    },
+    "seed": {
+      "enabled": false
+    }
+  }
+}

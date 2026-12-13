@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import type {
-  DemoOrder,
-  DemoOrderResponse,
+import {
+  MAX_ORDER_QUANTITY,
+  type OrderConfirmation,
+  type OrderResponse,
 } from "@/features/checkout/order.types";
 import { formatPrice } from "@/features/products/format-price";
-import type { DemoProduct } from "@/server/products/demo-products";
+import type { Product } from "@/features/products/product.types";
 
 const fieldClassName =
   "mt-2 block w-full rounded-lg border border-neutral-300 px-3 py-2.5 font-normal focus:border-blue-700 focus:outline-2 focus:outline-blue-700";
@@ -15,13 +16,14 @@ const fieldClassName =
 export function CheckoutForm({
   product,
 }: {
-  product: Pick<DemoProduct, "slug" | "name" | "price">;
+  product: Pick<Product, "slug" | "name" | "price">;
 }) {
   const [quantity, setQuantity] = useState("1");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [order, setOrder] = useState<DemoOrder | null>(null);
+  const [order, setOrder] = useState<OrderConfirmation | null>(null);
   const confirmationHeading = useRef<HTMLHeadingElement>(null);
+  const requestId = useRef<string | null>(null);
   const total = product.price * Number(quantity);
 
   useEffect(() => {
@@ -37,10 +39,12 @@ export function CheckoutForm({
     setError("");
 
     try {
+      requestId.current ??= crypto.randomUUID();
       const response = await fetch("/api/v1/public/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          requestId: requestId.current,
           productSlug: product.slug,
           quantity: Number(fields.get("quantity")),
           fullName: fields.get("fullName"),
@@ -48,7 +52,7 @@ export function CheckoutForm({
           address: fields.get("address"),
         }),
       });
-      const result: DemoOrderResponse = await response.json();
+      const result: OrderResponse = await response.json();
 
       if (response.ok && "data" in result) {
         setOrder(result.data);
@@ -82,7 +86,7 @@ export function CheckoutForm({
             Đặt hàng thành công
           </h2>
           <p className="text-sm text-emerald-900">
-            Đơn thử nghiệm đã được xác nhận.
+            Cửa hàng đã nhận được đơn của bạn.
           </p>
         </div>
         <dl className="space-y-3 text-sm">
@@ -160,6 +164,10 @@ export function CheckoutForm({
             type="number"
             name="quantity"
             min={1}
+            max={Math.min(
+              MAX_ORDER_QUANTITY,
+              Math.floor(Number.MAX_SAFE_INTEGER / product.price),
+            )}
             step={1}
             value={quantity}
             onChange={(event) => setQuantity(event.target.value)}

@@ -14,10 +14,10 @@
     "start": "next start",
     "lint": "biome lint .",
     "typecheck": "next typegen && tsc --noEmit",
-    "db:types": "node scripts/generate-db-types.mjs",
-    "admin:demo:setup": "node scripts/setup-demo-admin.mjs"
+    "db:types": "node scripts/generate-db-types.mjs"
   },
   "dependencies": {
+    "@fontsource/be-vietnam-pro": "^5.3.1",
     "@opennextjs/cloudflare": "^1.21.0",
     "@supabase/supabase-js": "^2.120.0",
     "jose": "^6.3.1",
