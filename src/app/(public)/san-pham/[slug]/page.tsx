@@ -4,8 +4,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { formatPrice } from "@/features/products/format-price";
+import { ProductPurchaseActions } from "@/features/cart/components/product-cart-actions";
 import { ProductGrid } from "@/features/products/components/product-grid";
+import { formatPrice } from "@/features/products/format-price";
 import { findProductCategoryBySlug } from "@/server/products/product-categories.repository";
 import {
   findActiveProduct,
@@ -87,12 +88,7 @@ async function ProductContent({
               </li>
             ))}
           </ul>
-          <Link
-            className="mt-8 inline-flex w-full items-center justify-center gap-3 rounded-full bg-[#29372f] px-6 py-4 font-medium text-white transition hover:bg-[#3c5145] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#29372f]"
-            href={`/thanh-toan/${product.slug}`}
-          >
-            Mua hàng <span aria-hidden="true">↗</span>
-          </Link>
+          <ProductPurchaseActions productSlug={product.slug} />
           <p className="mt-3 text-center text-xs leading-5 text-stone-500">
             Ảnh hiện tại chỉ mang tính minh họa và có thể được thay thế.
           </p>

@@ -3,20 +3,63 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AccountManagementForms } from "@/features/admin-account/components/account-management-forms";
+import { hasAdminSession } from "@/server/admin/admin.auth";
 import { getAdminAccountProfile } from "@/server/admin/admin-account.service";
 
 export const metadata: Metadata = { title: "Tài khoản quản lý | Quản trị" };
 
 async function AccountDetails() {
+  if (!(await hasAdminSession())) redirect("/admin/dang-nhap");
+
   const account = await getAdminAccountProfile();
-  if (!account) redirect("/admin/dang-nhap");
+  if (!account) {
+    return (
+      <p
+        className="rounded-xl border border-amber-300 bg-amber-50 p-5 text-sm text-amber-950"
+        role="alert"
+      >
+        Đã đăng nhập nhưng chưa tải được hồ sơ quản trị. Hãy áp dụng các
+        migration{" "}
+        <code className="font-semibold">
+          20261213160000_add_admin_account_profile.sql
+        </code>{" "}
+        và{" "}
+        <code className="font-semibold">
+          20261213170000_add_admin_account_address.sql
+        </code>{" "}
+        trong Supabase, sau đó tải lại trang.
+      </p>
+    );
+  }
 
   return (
     <div className="space-y-6">
-      <dl className="grid gap-4 rounded-xl border border-neutral-200 bg-white p-6 sm:grid-cols-2">
+      <dl className="grid gap-5 rounded-xl border border-neutral-200 bg-white p-6 sm:grid-cols-2 lg:grid-cols-3">
         <div className="space-y-1">
-          <dt className="text-sm text-neutral-500">Tên đăng nhập</dt>
+          <dt className="text-sm text-neutral-500">Họ và tên</dt>
+          <dd className="font-medium">{account.displayName}</dd>
+        </div>
+        <div className="space-y-1">
+          <dt className="text-sm text-neutral-500">Tên tài khoản</dt>
           <dd className="font-medium">{account.username}</dd>
+        </div>
+        <div className="space-y-1">
+          <dt className="text-sm text-neutral-500">Số điện thoại</dt>
+          <dd className="break-words font-medium">
+            {account.phone || "Chưa cập nhật"}
+          </dd>
+        </div>
+        <div className="space-y-1">
+          <dt className="text-sm text-neutral-500">Email</dt>
+          <dd className="break-words font-medium">
+            {account.email || "Chưa cập nhật"}
+          </dd>
+        </div>
+        <div className="space-y-1 sm:col-span-2 lg:col-span-3">
+          <dt className="text-sm text-neutral-500">Địa chỉ</dt>
+          <dd className="break-words font-medium">
+            {account.address || "Chưa cập nhật"}
+          </dd>
         </div>
         <div className="space-y-1">
           <dt className="text-sm text-neutral-500">Ngày tạo tài khoản</dt>

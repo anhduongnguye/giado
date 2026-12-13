@@ -5,8 +5,9 @@ import { usePathname } from "next/navigation";
 
 const navItems = [
   { href: "/admin/tai-khoan", label: "Tài khoản" },
-  { href: "/admin/san-pham", label: "Sản phẩm" },
   { href: "/admin/danh-muc", label: "Danh mục" },
+  { href: "/admin/san-pham", label: "Sản phẩm" },
+  { href: "/admin/don-hang", label: "Đơn hàng" },
 ];
 
 export function AdminSidebarNav() {

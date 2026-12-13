@@ -1,0 +1,3 @@
+update public.accounts
+set password_hash = 'e3374c122d09c10b034739ef92eb0399:7190d05c23aca50bb6de68e257eb45f6dff7381d75ece4b3b6e1df3b33a9809146e74d0bd62af7a829b355f58cc8ba88ad3cbcf1f0dd8f389137eca8569ed0ec'
+where username = 'nguyenvanphuoc';

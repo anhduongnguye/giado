@@ -128,6 +128,7 @@ export const getCurrentAdminAccount = cache(
         displayName: account.display_name,
         phone: account.phone,
         email: account.email,
+        address: account.address,
         createdAt: account.created_at,
       };
     } catch (error) {

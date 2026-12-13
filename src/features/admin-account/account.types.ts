@@ -4,6 +4,7 @@ export type AdminAccountProfile = {
   displayName: string;
   phone: string | null;
   email: string | null;
+  address: string;
   createdAt: string;
 };
 
@@ -11,6 +12,7 @@ export type AccountProfileValues = {
   displayName: string;
   phone: string;
   email: string;
+  address: string;
 };
 
 export type AccountProfileFormState = {

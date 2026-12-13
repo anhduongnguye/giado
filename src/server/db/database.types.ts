@@ -18,6 +18,7 @@ export type Database = {
     Tables: {
       accounts: {
         Row: {
+          address: string;
           created_at: string;
           display_name: string;
           email: string | null;
@@ -29,6 +30,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          address?: string;
           created_at?: string;
           display_name?: string;
           email?: string | null;
@@ -39,6 +41,7 @@ export type Database = {
           username: string;
         };
         Update: {
+          address?: string;
           created_at?: string;
           display_name?: string;
           email?: string | null;
@@ -129,13 +132,10 @@ export type Database = {
           created_at: string;
           full_name: string;
           id: string;
+          note: string;
           phone: string;
-          product_id: string;
-          product_name: string;
-          product_slug: string;
-          quantity: number;
-          total: number | null;
-          unit_price: number;
+          status: "pending" | "confirmed" | "shipping" | "completed" | "cancelled";
+          total: number;
         };
         ComputedFields: never;
         Insert: {
@@ -143,14 +143,11 @@ export type Database = {
           code?: string;
           created_at?: string;
           full_name: string;
-          id: string;
+          id?: string;
+          note?: string;
           phone: string;
-          product_id: string;
-          product_name: string;
-          product_slug: string;
-          quantity: number;
-          total?: never;
-          unit_price: number;
+          status?: "pending" | "confirmed" | "shipping" | "completed" | "cancelled";
+          total: number;
         };
         Update: {
           address?: string;
@@ -158,17 +155,55 @@ export type Database = {
           created_at?: string;
           full_name?: string;
           id?: string;
+          note?: string;
           phone?: string;
-          product_id?: string;
+          status?: "pending" | "confirmed" | "shipping" | "completed" | "cancelled";
+          total?: number;
+        };
+        Relationships: [];
+      };
+      order_items: {
+        Row: {
+          id: string;
+          line_total: number;
+          order_id: string;
+          product_id: string | null;
+          product_name: string;
+          product_slug: string;
+          quantity: number;
+          unit_price: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: string;
+          line_total?: never;
+          order_id: string;
+          product_id?: string | null;
+          product_name: string;
+          product_slug: string;
+          quantity: number;
+          unit_price: number;
+        };
+        Update: {
+          id?: string;
+          line_total?: never;
+          order_id?: string;
+          product_id?: string | null;
           product_name?: string;
           product_slug?: string;
           quantity?: number;
-          total?: never;
           unit_price?: number;
         };
         Relationships: [
           {
-            foreignKeyName: "orders_product_id_fkey";
+            foreignKeyName: "order_items_order_id_fkey";
+            columns: ["order_id"];
+            isOneToOne: false;
+            referencedRelation: "orders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "order_items_product_id_fkey";
             columns: ["product_id"];
             isOneToOne: false;
             referencedRelation: "products";
@@ -286,17 +321,17 @@ export type Database = {
     Functions: {
       place_order: {
         Args: {
+          customer_note: string;
           delivery_address: string;
           recipient_name: string;
           recipient_phone: string;
           request_id: string;
-          requested_quantity: number;
-          requested_slug: string;
+          requested_items: Json;
         };
         Returns: {
           code: string;
-          product_name: string;
-          quantity: number;
+          items: Json;
+          status: string;
           total: number;
         }[];
       };

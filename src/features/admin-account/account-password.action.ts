@@ -10,6 +10,17 @@ function readText(value: FormDataEntryValue | null) {
   return typeof value === "string" ? value : "";
 }
 
+function getDatabaseErrorCode(error: unknown) {
+  let current = error;
+  for (let depth = 0; depth < 5; depth += 1) {
+    if (typeof current !== "object" || current === null) return undefined;
+    const nested = current as { cause?: unknown; code?: unknown };
+    if (typeof nested.code === "string") return nested.code;
+    current = nested.cause;
+  }
+  return undefined;
+}
+
 export async function changeAccountPasswordAction(
   _previousState: AccountPasswordFormState,
   formData: FormData,
@@ -40,6 +51,19 @@ export async function changeAccountPasswordAction(
     });
   } catch (error) {
     console.error("Admin password update failed", error);
+    const code = getDatabaseErrorCode(error);
+    if (code === "42501") {
+      return {
+        message:
+          "Supabase chưa cấp quyền đổi mật khẩu. Hãy áp dụng migration 20261213160000_add_admin_account_profile.sql rồi thử lại.",
+      };
+    }
+    if (code === "42703" || code === "PGRST204") {
+      return {
+        message:
+          "Cấu trúc tài khoản trên Supabase chưa được cập nhật. Hãy áp dụng migration 20261213160000_add_admin_account_profile.sql rồi thử lại.",
+      };
+    }
     return {
       message: "Chưa thể đổi mật khẩu. Vui lòng thử lại.",
     };
@@ -49,7 +73,7 @@ export async function changeAccountPasswordAction(
   if (!result.ok) {
     if (result.reason === "invalid-current-password") {
       return {
-        fieldErrors: { currentPassword: "Mật khẩu hiện tại chưa đúng." },
+        fieldErrors: { currentPassword: "Mật khẩu cũ chưa đúng." },
       };
     }
     if (result.reason === "same-password") {

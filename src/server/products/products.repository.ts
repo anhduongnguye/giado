@@ -66,6 +66,21 @@ export async function listActiveProducts(
   return data.map(toProduct);
 }
 
+export async function listActiveProductsBySlugs(slugs: readonly string[]) {
+  if (slugs.length === 0) return [];
+
+  const { data, error } = await getSupabaseClient()
+    .from("products")
+    .select(productColumns)
+    .eq("is_active", true)
+    .in("slug", [...slugs])
+    .order("name");
+
+  if (error)
+    throw new Error("Không thể tải sản phẩm trong giỏ hàng.", { cause: error });
+  return data.map(toProduct);
+}
+
 export async function listActiveProductsPage(
   page: number,
   pageSize: number,

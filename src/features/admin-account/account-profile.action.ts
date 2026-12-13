@@ -23,6 +23,7 @@ export async function updateAccountProfileAction(
     displayName: readText(formData.get("displayName")),
     phone: readText(formData.get("phone")).trim(),
     email: readText(formData.get("email")).trim().toLowerCase(),
+    address: readText(formData.get("address")).trim(),
   };
   const fieldErrors: NonNullable<AccountProfileFormState["fieldErrors"]> = {};
 
@@ -41,6 +42,9 @@ export async function updateAccountProfileAction(
   ) {
     fieldErrors.email = "Địa chỉ email chưa hợp lệ.";
   }
+  if (values.address.length > 300) {
+    fieldErrors.address = "Địa chỉ tối đa 300 ký tự.";
+  }
   if (Object.keys(fieldErrors).length > 0) {
     return { fieldErrors, values };
   }
@@ -51,6 +55,7 @@ export async function updateAccountProfileAction(
       displayName: values.displayName.trim(),
       phone: values.phone,
       email: values.email,
+      address: values.address,
     });
   } catch (error) {
     console.error("Admin account profile update failed", error);
