@@ -1,39 +1,32 @@
 import Link from "next/link";
+import { FiArrowUpRight } from "react-icons/fi";
 import type { ProductCategory } from "@/features/products/product.types";
-
-type ProductCategoryCard = ProductCategory & { productCount: number };
+import { CategoryArt } from "./category-art";
 
 export function ProductCategoryGrid({
   categories,
 }: {
-  categories: readonly ProductCategoryCard[];
+  categories: readonly ProductCategory[];
 }) {
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      {categories.map((category, index) => (
+    <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-6 lg:grid-cols-4">
+      {categories.map((category) => (
         <li key={category.slug}>
           <Link
-            className="group flex h-full flex-col rounded-sm border border-stone-200/80 bg-white p-5 shadow-[0_8px_30px_-22px_rgba(34,45,36,0.35)] transition duration-300 hover:-translate-y-1 hover:border-orange-500 hover:shadow-[0_18px_42px_-24px_rgba(34,45,36,0.35)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#29372f]"
+            className="group block h-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#970000]"
             href={`/san-pham?danh-muc=${category.slug}`}
           >
-            <div className="flex items-start">
-              <span className="flex size-12 items-center justify-center bg-orange-50 text-sm font-semibold tracking-wide text-orange-700 transition group-hover:bg-neutral-900 group-hover:text-white">
-                {String(index + 1).padStart(2, "0")}
-              </span>
+            <div className="bg-linear-to-b from-[#fffbf4] to-[#faeddc] py-3 sm:py-6">
+              <CategoryArt slug={category.slug} />
             </div>
-            <h3 className="mt-7 text-lg font-semibold leading-snug tracking-tight text-neutral-900">
-              {category.name}
-            </h3>
-            <p className="mt-2 min-h-12 text-sm leading-6 text-stone-600">
-              {category.description}
-            </p>
-            <div className="mt-5 flex items-center justify-between border-t border-stone-100 pt-4">
-              <span className="text-xs font-medium text-stone-500">
-                {category.productCount} sản phẩm
-              </span>
-              <span className="flex size-9 items-center justify-center bg-stone-100 text-orange-700 transition group-hover:translate-x-1 group-hover:bg-neutral-900 group-hover:text-white">
-                <span aria-hidden="true">→</span>
-              </span>
+            <div className="flex items-start justify-between gap-2 pt-3 sm:pt-4">
+              <h3 className="text-balance text-sm font-bold leading-snug tracking-tight text-stone-900 transition-colors group-hover:text-[#970000] sm:text-lg">
+                {category.name.replaceAll(" - ", "\u00a0– ")}
+              </h3>
+              <FiArrowUpRight
+                aria-hidden="true"
+                className="mt-0.5 size-4 shrink-0 text-[#970000] motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5 sm:size-5"
+              />
             </div>
           </Link>
         </li>

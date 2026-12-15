@@ -1,3 +1,4 @@
+import { HomeLink } from "./storefront-scroll";
 import "@fontsource/be-vietnam-pro/400.css";
 import "@fontsource/be-vietnam-pro/600.css";
 import "@fontsource/be-vietnam-pro/700.css";
@@ -104,16 +105,9 @@ export function SiteFooter() {
             <Link
               href="/"
               aria-label="Maki – Trang chủ"
-              className="inline-flex items-center gap-2.5 lg:border-r lg:border-white/30 lg:pr-8 xl:pr-10"
+              className="inline-flex items-center lg:border-r lg:border-white/30 lg:pr-8 xl:pr-10"
             >
-              <MakiLogo
-                drum="/images/maki-drum.svg"
-                flag="/images/maki-flag.svg"
-                className="size-12 xl:size-14"
-              />
-              <span className="text-[34px] leading-none font-bold tracking-[0.045em] xl:text-[40px]">
-                MAKI
-              </span>
+              <MakiLogo />
             </Link>
             <div className="text-center [text-shadow:0_1px_3px_#88150080] lg:text-left">
               <h2 className="text-[24px] leading-tight font-bold tracking-tight lg:text-[clamp(20px,1.95vw,28px)]">
@@ -132,12 +126,12 @@ export function SiteFooter() {
                 Giá đỡ điện thoại và máy tính bảng cho bàn làm việc, xe máy và ô
                 tô.
               </p>
-              <Link
+              <HomeLink
                 className="mt-4 inline-block font-semibold"
-                href="/#featured-products"
+                section="featured-products"
               >
                 Sản phẩm nổi bật →
-              </Link>
+              </HomeLink>
               {facebook && (
                 <a className="mt-4 block" href={facebook}>
                   Facebook ↗
@@ -153,7 +147,9 @@ export function SiteFooter() {
                 <Suspense
                   fallback={
                     <li>
-                      <Link href="/#product-categories">Danh mục sản phẩm</Link>
+                      <HomeLink section="product-categories">
+                        Danh mục sản phẩm
+                      </HomeLink>
                     </li>
                   }
                 >
@@ -163,42 +159,32 @@ export function SiteFooter() {
             </nav>
             <section>
               <h2>Hỗ trợ</h2>
-              <div className="space-y-3.5 [&_a]:flex [&_a]:items-center [&_a]:gap-3">
-                <a
-                  href={
-                    phone ? `tel:${phone.replace(/\s/g, "")}` : "#maki-phone"
-                  }
-                >
+              <ul className="space-y-3.5 [&_li]:flex [&_li]:items-center [&_li]:gap-3">
+                <li>
                   <Icon name="phone" />
                   {phone || "Tư vấn miễn phí"}
-                </a>
+                </li>
                 {email && (
-                  <a href={`mailto:${email}`}>
+                  <li>
                     <Icon name="mail" />
                     {email}
-                  </a>
+                  </li>
                 )}
                 {address && (
-                  <p className="flex items-center gap-3">
+                  <li>
                     <Icon name="pin" />
                     {address}
-                  </p>
+                  </li>
                 )}
-                <Link href="/dat-hang">
+                <li>
                   <Icon name="bag" />
                   Giỏ hàng
-                </Link>
-                <details>
-                  <summary className="flex cursor-pointer items-center gap-3 transition-colors hover:text-amber-200">
-                    <Icon name="help" />
-                    Cách đặt hàng
-                  </summary>
-                  <p className="mt-3">
-                    Thêm sản phẩm vào giỏ hàng, rồi mở giỏ hàng để điền thông
-                    tin nhận hàng và gửi đơn.
-                  </p>
-                </details>
-              </div>
+                </li>
+                <li>
+                  <Icon name="help" />
+                  Cách đặt hàng
+                </li>
+              </ul>
             </section>
             <section>
               <h2>

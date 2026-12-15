@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { notifyOrder } from "@/server/notifications/order-notifier";
 import { createOrder } from "@/server/orders/orders.service";
 
 const headers = { "Cache-Control": "no-store" };
@@ -13,7 +15,10 @@ export async function POST(request: Request) {
 
   const input: unknown = await request.json().catch(() => null);
   try {
-    const { body, status } = await createOrder(input);
+    const { body, status, notification } = await createOrder(input);
+    if (notification) {
+      after(() => notifyOrder(notification));
+    }
     return Response.json(body, { status, headers });
   } catch (error) {
     console.error(

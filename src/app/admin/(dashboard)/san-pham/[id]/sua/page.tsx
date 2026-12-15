@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
+import { buttonVariants } from "@/components/ui/button";
 import { ProductForm } from "@/features/admin-products/components/product-form";
+import { AdminPageHeader } from "@/features/admin-shell/components/admin-page-header";
 import { getAdminProductCategories } from "@/server/admin/admin-product-categories.service";
 import { getAdminProductById } from "@/server/admin/admin-products.service";
 
@@ -25,19 +27,17 @@ export default function AdminEditProductPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto w-full max-w-7xl space-y-6">
       <Link
         href="/admin/san-pham"
-        className="text-sm font-medium text-blue-700 hover:underline"
+        className={buttonVariants({ variant: "link", size: "sm" })}
       >
         Về danh sách sản phẩm
       </Link>
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold">Chỉnh sửa sản phẩm</h1>
-        <p className="text-sm text-neutral-600">
-          Cập nhật thông tin, giá bán, ảnh, danh mục và trạng thái hiển thị.
-        </p>
-      </header>
+      <AdminPageHeader
+        title="Chỉnh sửa sản phẩm"
+        description="Cập nhật thông tin, giá bán, ảnh, danh mục và trạng thái hiển thị."
+      />
       <Suspense fallback={<p role="status">Đang tải sản phẩm…</p>}>
         <EditProduct params={params} />
       </Suspense>

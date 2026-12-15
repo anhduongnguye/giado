@@ -9,6 +9,7 @@ import {
   type OrderStatus,
 } from "@/features/checkout/order.types";
 import type { Json } from "@/server/db/database.types";
+import type { OrderNotification } from "@/server/notifications/order-notifier";
 import { saveOrder } from "./orders.repository";
 
 const slugPattern = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -157,9 +158,11 @@ function readOrderItems(value: Json): OrderConfirmationItem[] {
   });
 }
 
-export async function createOrder(
-  input: unknown,
-): Promise<{ status: number; body: OrderResponse }> {
+export async function createOrder(input: unknown): Promise<{
+  status: number;
+  body: OrderResponse;
+  notification?: OrderNotification;
+}> {
   const result = validateOrder(input);
   if (result.args === undefined) {
     return { status: 400, body: { message: result.message } };
@@ -209,15 +212,26 @@ export async function createOrder(
     throw new Error("Order database returned an invalid confirmation.");
   }
 
+  const order = {
+    code: data.code,
+    status: data.status as OrderStatus,
+    total: data.total,
+    items: readOrderItems(data.items),
+  };
   return {
     status: 201,
-    body: {
-      data: {
-        code: data.code,
-        status: data.status as OrderStatus,
-        total: data.total,
-        items: readOrderItems(data.items),
-      },
-    },
+    body: { data: order },
+    notification:
+      order.status === "pending"
+        ? {
+            code: order.code,
+            fullName: result.args.recipient_name,
+            phone: result.args.recipient_phone,
+            address: result.args.delivery_address,
+            note: result.args.customer_note,
+            quantity: order.items.reduce((sum, item) => sum + item.quantity, 0),
+            total: order.total,
+          }
+        : undefined,
   };
 }

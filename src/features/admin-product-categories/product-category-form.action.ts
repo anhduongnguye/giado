@@ -5,11 +5,11 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { ProductCategoryFormState } from "@/features/admin-product-categories/product-category-form.types";
 import { slugifyProductCategory } from "@/features/products/product-categories";
+import { hasAdminSession } from "@/server/admin/admin.auth";
 import {
   createAdminProductCategory,
   updateAdminProductCategory,
 } from "@/server/admin/admin-product-categories.service";
-import { hasAdminSession } from "@/server/admin/admin.auth";
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 

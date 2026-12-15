@@ -1,7 +1,4 @@
-export type ProductCategoryFormField =
-  | "name"
-  | "description"
-  | "priority";
+export type ProductCategoryFormField = "name" | "description" | "priority";
 
 export type ProductCategoryFormValues = {
   name: string;

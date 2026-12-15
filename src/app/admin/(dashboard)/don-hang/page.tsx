@@ -1,6 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { AdminPageHeader } from "@/features/admin-shell/components/admin-page-header";
 import { orderStatusLabels } from "@/features/orders/order.types";
 import { formatPrice } from "@/features/products/format-price";
 import { getAdminOrders } from "@/server/admin/orders.service";
@@ -15,17 +27,15 @@ export default async function AdminOrdersPage({
   const error = Array.isArray(loi) ? loi[0] : loi;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold">Đơn hàng</h1>
-        <p className="text-sm text-neutral-600">
-          Xem thông tin khách đặt và theo dõi trạng thái xử lý đơn.
-        </p>
-      </header>
+    <div className="mx-auto w-full max-w-7xl space-y-6">
+      <AdminPageHeader
+        title="Đơn hàng"
+        description="Xem thông tin khách đặt và theo dõi trạng thái xử lý đơn."
+      />
 
       {error && (
         <p
-          className="rounded-lg bg-red-50 p-4 text-sm text-red-800"
+          className="rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive"
           role="alert"
         >
           Chưa thể xử lý yêu cầu. Tải lại trang rồi thử lại.
@@ -33,81 +43,86 @@ export default async function AdminOrdersPage({
       )}
 
       {orders.length === 0 ? (
-        <section className="rounded-xl border border-dashed border-neutral-300 bg-white p-10 text-center">
-          <h2 className="font-semibold">Chưa có đơn hàng</h2>
-          <p className="mt-2 text-sm text-neutral-600">
-            Đơn khách đặt sẽ xuất hiện ở đây.
-          </p>
-        </section>
-      ) : (
-        <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white">
-          <table className="w-full min-w-[760px] text-left text-sm">
-            <thead className="bg-neutral-50">
-              <tr>
-                <th className="px-4 py-3 font-semibold" scope="col">
-                  Đơn hàng
-                </th>
-                <th className="px-4 py-3 font-semibold" scope="col">
-                  Khách hàng
-                </th>
-                <th className="px-4 py-3 font-semibold" scope="col">
-                  Tổng tiền
-                </th>
-                <th className="px-4 py-3 font-semibold" scope="col">
-                  Trạng thái
-                </th>
-                <th className="px-4 py-3 text-right font-semibold" scope="col">
-                  Chi tiết
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-neutral-200">
-              {orders.map((order) => (
-                <tr key={order.id}>
-                  <td className="px-4 py-4">
-                    <p className="font-semibold">{order.code}</p>
-                    <p className="mt-1 text-xs text-neutral-500">
-                      {new Date(order.createdAt).toLocaleString("vi-VN", {
-                        timeZone: "Asia/Ho_Chi_Minh",
-                      })}
-                    </p>
-                    <p className="mt-1 text-xs text-neutral-500">
-                      {order.items.length} sản phẩm
-                    </p>
-                  </td>
-                  <td className="px-4 py-4">
-                    <p className="font-medium">{order.fullName}</p>
-                    <a
-                      className="mt-1 inline-flex text-blue-700 hover:underline"
-                      href={`tel:${order.phone}`}
-                    >
-                      {order.phone}
-                    </a>
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-4 font-semibold">
-                    {formatPrice(order.total)}
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-4">
-                    {orderStatusLabels[order.status]}
-                  </td>
-                  <td className="px-4 py-4 text-right">
-                    <Link
-                      className="font-medium text-blue-700 hover:underline"
-                      href={`/admin/don-hang/${order.id}`}
-                    >
-                      Mở đơn
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {orders.length === 100 && (
-            <p className="border-t border-neutral-200 px-4 py-3 text-xs text-neutral-500">
-              Đang hiển thị 100 đơn mới nhất.
+        <Card>
+          <CardContent className="py-12 text-center">
+            <h2 className="font-medium">Chưa có đơn hàng</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Đơn khách đặt sẽ xuất hiện ở đây.
             </p>
-          )}
-        </div>
+          </CardContent>
+        </Card>
+      ) : (
+        <Card className="gap-0 py-0">
+          <CardContent className="p-0">
+            <div className="overflow-x-auto">
+              <Table className="min-w-[760px]">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Đơn hàng</TableHead>
+                    <TableHead>Khách hàng</TableHead>
+                    <TableHead>Tổng tiền</TableHead>
+                    <TableHead>Trạng thái</TableHead>
+                    <TableHead className="text-right">Chi tiết</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {orders.map((order) => (
+                    <TableRow key={order.id}>
+                      <TableCell>
+                        <p className="font-medium">{order.code}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {new Date(order.createdAt).toLocaleString("vi-VN", {
+                            timeZone: "Asia/Ho_Chi_Minh",
+                          })}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {order.items.length} sản phẩm
+                        </p>
+                      </TableCell>
+                      <TableCell>
+                        <p className="font-medium">{order.fullName}</p>
+                        <a
+                          className={buttonVariants({
+                            variant: "link",
+                            size: "sm",
+                            className: "h-auto p-0",
+                          })}
+                          href={`tel:${order.phone}`}
+                        >
+                          {order.phone}
+                        </a>
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap font-medium">
+                        {formatPrice(order.total)}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline">
+                          {orderStatusLabels[order.status]}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Link
+                          className={buttonVariants({
+                            variant: "link",
+                            size: "sm",
+                          })}
+                          href={`/admin/don-hang/${order.id}`}
+                        >
+                          Mở đơn
+                        </Link>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+            {orders.length === 100 && (
+              <p className="border-t px-4 py-3 text-xs text-muted-foreground">
+                Đang hiển thị 100 đơn mới nhất.
+              </p>
+            )}
+          </CardContent>
+        </Card>
       )}
     </div>
   );

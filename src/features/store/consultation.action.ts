@@ -1,6 +1,6 @@
 "use server";
 
-import { getPrivilegedSupabaseClient } from "@/server/db/client";
+import { notifyConsultation } from "@/server/notifications/consultation-notifier";
 
 export async function requestConsultation(_: unknown, data: FormData) {
   const phone = String(data.get("phone") ?? "")
@@ -13,19 +13,16 @@ export async function requestConsultation(_: unknown, data: FormData) {
     };
   }
 
-  try {
-    const { error } = await getPrivilegedSupabaseClient()
-      .from("consultation_requests")
-      .upsert({ phone, requested_at: new Date().toISOString() });
-    if (error) throw error;
-    return {
-      success: true,
-      message: "Maki đã nhận yêu cầu và sẽ gọi lại cho bạn.",
-    };
-  } catch {
+  const requestedAt = new Date().toISOString();
+  const sent = await notifyConsultation(phone, requestedAt);
+  if (!sent) {
     return {
       success: false,
       message: "Chưa gửi được yêu cầu. Bạn vui lòng thử lại sau.",
     };
   }
+  return {
+    success: true,
+    message: "Maki đã nhận yêu cầu và sẽ gọi lại cho bạn.",
+  };
 }

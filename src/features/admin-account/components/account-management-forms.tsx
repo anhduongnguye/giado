@@ -1,6 +1,11 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import type {
   AccountPasswordFormState,
   AccountProfileFormState,
@@ -11,12 +16,6 @@ import { updateAccountProfileAction } from "@/features/admin-account/account-pro
 
 const profileInitialState: AccountProfileFormState = {};
 const passwordInitialState: AccountPasswordFormState = {};
-const fieldClassName =
-  "block w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm focus:border-neutral-900 focus:outline-2 focus:outline-neutral-900";
-const primaryButtonClassName =
-  "rounded-lg bg-neutral-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800 disabled:opacity-60";
-const secondaryButtonClassName =
-  "rounded-lg border border-neutral-300 bg-white px-5 py-2.5 text-sm font-semibold text-neutral-800 hover:bg-neutral-50 disabled:opacity-60";
 
 type ActivePanel = "profile" | "password" | null;
 
@@ -38,56 +37,52 @@ export function AccountManagementForms({
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap gap-3">
-        <button
+        <Button
           aria-controls="account-profile-form"
           aria-expanded={activePanel === "profile"}
-          className={
-            activePanel === "profile"
-              ? secondaryButtonClassName
-              : primaryButtonClassName
-          }
+          className="min-w-0"
           onClick={() =>
             setActivePanel(activePanel === "profile" ? null : "profile")
           }
+          size="lg"
           type="button"
+          variant={activePanel === "profile" ? "outline" : "default"}
         >
           {activePanel === "profile" ? "Đóng chỉnh sửa" : "Chỉnh sửa thông tin"}
-        </button>
-        <button
+        </Button>
+        <Button
           aria-controls="account-password-form"
           aria-expanded={activePanel === "password"}
-          className={
-            activePanel === "password"
-              ? secondaryButtonClassName
-              : primaryButtonClassName
-          }
+          className="min-w-0"
           onClick={() =>
             setActivePanel(activePanel === "password" ? null : "password")
           }
+          size="lg"
           type="button"
+          variant={activePanel === "password" ? "outline" : "default"}
         >
           {activePanel === "password" ? "Đóng đổi mật khẩu" : "Đổi mật khẩu"}
-        </button>
+        </Button>
       </div>
 
       {activePanel === "profile" && (
-        <section
+        <Card
           aria-labelledby="profile-form-title"
-          className="rounded-xl border border-neutral-200 bg-white p-6"
+          className="gap-5 p-6"
           id="account-profile-form"
         >
           <header className="mb-5 space-y-1">
             <h2 className="text-lg font-semibold" id="profile-form-title">
               Chỉnh sửa thông tin tài khoản
             </h2>
-            <p className="text-sm text-neutral-600">
+            <p className="text-sm text-muted-foreground">
               Tên tài khoản đăng nhập không thể thay đổi tại đây.
             </p>
           </header>
           <form action={profileAction} className="space-y-5" noValidate>
             {profileState.message && (
               <p
-                className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800"
+                className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
                 role="alert"
               >
                 {profileState.message}
@@ -95,7 +90,7 @@ export function AccountManagementForms({
             )}
             {profileState.success && (
               <p
-                className="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800"
+                className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
                 role="status"
               >
                 {profileState.success}
@@ -103,46 +98,31 @@ export function AccountManagementForms({
             )}
 
             <div className="space-y-2">
-              <label
-                className="block text-sm font-medium"
-                htmlFor="name"
-              >
-                Họ và tên
-              </label>
-              <input
+              <Label htmlFor="name">Họ và tên</Label>
+              <Input
                 autoComplete="name"
-                className={fieldClassName}
                 id="name"
                 name="name"
                 type="text"
                 maxLength={100}
-                defaultValue={
-                  profileState.values?.name ?? account.name
-                }
-                aria-invalid={
-                  profileState.fieldErrors?.name ? true : undefined
-                }
+                defaultValue={profileState.values?.name ?? account.name}
+                aria-invalid={profileState.fieldErrors?.name ? true : undefined}
                 aria-describedby={
-                  profileState.fieldErrors?.name
-                    ? "name-error"
-                    : undefined
+                  profileState.fieldErrors?.name ? "name-error" : undefined
                 }
                 required
               />
               {profileState.fieldErrors?.name && (
-                <p className="text-sm text-red-700" id="name-error">
+                <p className="text-sm text-destructive" id="name-error">
                   {profileState.fieldErrors.name}
                 </p>
               )}
             </div>
 
             <div className="space-y-2">
-              <label className="block text-sm font-medium" htmlFor="phone">
-                Số điện thoại
-              </label>
-              <input
+              <Label htmlFor="phone">Số điện thoại</Label>
+              <Input
                 autoComplete="tel"
-                className={fieldClassName}
                 id="phone"
                 name="phone"
                 type="tel"
@@ -158,19 +138,16 @@ export function AccountManagementForms({
                 }
               />
               {profileState.fieldErrors?.phone && (
-                <p className="text-sm text-red-700" id="phone-error">
+                <p className="text-sm text-destructive" id="phone-error">
                   {profileState.fieldErrors.phone}
                 </p>
               )}
             </div>
 
             <div className="space-y-2">
-              <label className="block text-sm font-medium" htmlFor="email">
-                Email
-              </label>
-              <input
+              <Label htmlFor="email">Email</Label>
+              <Input
                 autoComplete="email"
-                className={fieldClassName}
                 id="email"
                 name="email"
                 type="email"
@@ -185,19 +162,16 @@ export function AccountManagementForms({
                 }
               />
               {profileState.fieldErrors?.email && (
-                <p className="text-sm text-red-700" id="email-error">
+                <p className="text-sm text-destructive" id="email-error">
                   {profileState.fieldErrors.email}
                 </p>
               )}
             </div>
 
             <div className="space-y-2">
-              <label className="block text-sm font-medium" htmlFor="address">
-                Địa chỉ
-              </label>
-              <textarea
+              <Label htmlFor="address">Địa chỉ</Label>
+              <Textarea
                 autoComplete="street-address"
-                className={fieldClassName}
                 id="address"
                 name="address"
                 rows={3}
@@ -214,43 +188,40 @@ export function AccountManagementForms({
                 }
               />
               {profileState.fieldErrors?.address && (
-                <p className="text-sm text-red-700" id="address-error">
+                <p className="text-sm text-destructive" id="address-error">
                   {profileState.fieldErrors.address}
                 </p>
               )}
             </div>
 
             <div className="flex flex-wrap gap-3">
-              <button
-                className={primaryButtonClassName}
-                disabled={profilePending}
-                type="submit"
-              >
+              <Button disabled={profilePending} size="lg" type="submit">
                 {profilePending ? "Đang lưu…" : "Lưu thay đổi"}
-              </button>
-              <button
-                className={secondaryButtonClassName}
+              </Button>
+              <Button
                 onClick={() => setActivePanel(null)}
+                size="lg"
                 type="button"
+                variant="outline"
               >
                 Hủy
-              </button>
+              </Button>
             </div>
           </form>
-        </section>
+        </Card>
       )}
 
       {activePanel === "password" && (
-        <section
+        <Card
           aria-labelledby="password-form-title"
-          className="rounded-xl border border-neutral-200 bg-white p-6"
+          className="gap-5 p-6"
           id="account-password-form"
         >
           <header className="mb-5 space-y-1">
             <h2 className="text-lg font-semibold" id="password-form-title">
               Đổi mật khẩu
             </h2>
-            <p className="text-sm text-neutral-600">
+            <p className="text-sm text-muted-foreground">
               Sau khi đổi, bạn sẽ đăng xuất và cần đăng nhập lại bằng mật khẩu
               mới.
             </p>
@@ -258,7 +229,7 @@ export function AccountManagementForms({
           <form action={passwordAction} className="space-y-5" noValidate>
             {passwordState.message && (
               <p
-                className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800"
+                className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
                 role="alert"
               >
                 {passwordState.message}
@@ -266,15 +237,9 @@ export function AccountManagementForms({
             )}
 
             <div className="space-y-2">
-              <label
-                className="block text-sm font-medium"
-                htmlFor="currentPassword"
-              >
-                Mật khẩu cũ
-              </label>
-              <input
+              <Label htmlFor="currentPassword">Mật khẩu cũ</Label>
+              <Input
                 autoComplete="current-password"
-                className={fieldClassName}
                 id="currentPassword"
                 name="currentPassword"
                 type="password"
@@ -290,22 +255,19 @@ export function AccountManagementForms({
                 required
               />
               {passwordState.fieldErrors?.currentPassword && (
-                <p className="text-sm text-red-700" id="current-password-error">
+                <p
+                  className="text-sm text-destructive"
+                  id="current-password-error"
+                >
                   {passwordState.fieldErrors.currentPassword}
                 </p>
               )}
             </div>
 
             <div className="space-y-2">
-              <label
-                className="block text-sm font-medium"
-                htmlFor="newPassword"
-              >
-                Mật khẩu mới
-              </label>
-              <input
+              <Label htmlFor="newPassword">Mật khẩu mới</Label>
+              <Input
                 autoComplete="new-password"
-                className={fieldClassName}
                 id="newPassword"
                 name="newPassword"
                 type="password"
@@ -322,26 +284,20 @@ export function AccountManagementForms({
                 required
               />
               {passwordState.fieldErrors?.newPassword ? (
-                <p className="text-sm text-red-700" id="new-password-error">
+                <p className="text-sm text-destructive" id="new-password-error">
                   {passwordState.fieldErrors.newPassword}
                 </p>
               ) : (
-                <p className="text-xs text-neutral-500">
+                <p className="text-xs text-muted-foreground">
                   Dùng ít nhất 12 ký tự.
                 </p>
               )}
             </div>
 
             <div className="space-y-2">
-              <label
-                className="block text-sm font-medium"
-                htmlFor="confirmPassword"
-              >
-                Xác nhận mật khẩu mới
-              </label>
-              <input
+              <Label htmlFor="confirmPassword">Xác nhận mật khẩu mới</Label>
+              <Input
                 autoComplete="new-password"
-                className={fieldClassName}
                 id="confirmPassword"
                 name="confirmPassword"
                 type="password"
@@ -358,30 +314,30 @@ export function AccountManagementForms({
                 required
               />
               {passwordState.fieldErrors?.confirmPassword && (
-                <p className="text-sm text-red-700" id="confirm-password-error">
+                <p
+                  className="text-sm text-destructive"
+                  id="confirm-password-error"
+                >
                   {passwordState.fieldErrors.confirmPassword}
                 </p>
               )}
             </div>
 
             <div className="flex flex-wrap gap-3">
-              <button
-                className={primaryButtonClassName}
-                disabled={passwordPending}
-                type="submit"
-              >
+              <Button disabled={passwordPending} size="lg" type="submit">
                 {passwordPending ? "Đang đổi…" : "Đổi mật khẩu"}
-              </button>
-              <button
-                className={secondaryButtonClassName}
+              </Button>
+              <Button
                 onClick={() => setActivePanel(null)}
+                size="lg"
                 type="button"
+                variant="outline"
               >
                 Hủy
-              </button>
+              </Button>
             </div>
           </form>
-        </section>
+        </Card>
       )}
     </div>
   );

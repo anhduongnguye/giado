@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { setAdminProductActive } from "@/server/admin/admin-products.service";
 import { hasAdminSession } from "@/server/admin/admin.auth";
+import { setAdminProductActive } from "@/server/admin/admin-products.service";
 
 const idPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { toast } from "sonner";
 import { useCart } from "@/features/cart/cart-provider";
 
 const productActionClassName =
@@ -22,56 +22,47 @@ export function ProductPurchaseActions({
 }) {
   const router = useRouter();
   const { addItem, hydrated } = useCart();
-  const [message, setMessage] = useState("");
 
-  function handleAdd() {
-    setMessage(
-      addItem(productSlug)
-        ? "Đã thêm vào giỏ hàng."
-        : "Giỏ hàng đã đạt giới hạn số lượng.",
-    );
-  }
-
-  function handleBuyNow() {
+  function handleAdd(buyNow = false) {
+    const id = "product-cart";
     if (!addItem(productSlug)) {
-      setMessage("Giỏ hàng đã đạt giới hạn số lượng.");
+      toast.error("Giỏ hàng đã đạt giới hạn số lượng.", {
+        id,
+      });
       return;
     }
-    router.push("/dat-hang");
+    if (buyNow) {
+      toast.dismiss(id);
+      router.push("/dat-hang");
+      return;
+    }
+    toast.success("Đã thêm vào giỏ hàng.", {
+      id,
+    });
   }
 
   return (
-    <div className={compact ? "space-y-1" : "mt-8 space-y-3"}>
-      <div
-        className={
-          compact ? "grid grid-cols-2 gap-2" : "grid gap-3 sm:grid-cols-2"
-        }
+    <div
+      className={
+        compact ? "grid grid-cols-2 gap-2" : "mt-8 grid gap-3 sm:grid-cols-2"
+      }
+    >
+      <button
+        className={compact ? compactAddToCartClassName : productActionClassName}
+        disabled={!hydrated}
+        onClick={() => handleAdd()}
+        type="button"
       >
-        <button
-          className={
-            compact ? compactAddToCartClassName : productActionClassName
-          }
-          disabled={!hydrated}
-          onClick={handleAdd}
-          type="button"
-        >
-          Thêm vào giỏ
-        </button>
-        <button
-          className={compact ? compactBuyNowClassName : buyNowClassName}
-          disabled={!hydrated}
-          onClick={handleBuyNow}
-          type="button"
-        >
-          Mua ngay
-        </button>
-      </div>
-      <p
-        aria-live="polite"
-        className={`min-h-5 text-xs text-stone-600 ${compact ? "text-center" : ""}`}
+        Thêm vào giỏ
+      </button>
+      <button
+        className={compact ? compactBuyNowClassName : buyNowClassName}
+        disabled={!hydrated}
+        onClick={() => handleAdd(true)}
+        type="button"
       >
-        {message}
-      </p>
+        Mua ngay
+      </button>
     </div>
   );
 }

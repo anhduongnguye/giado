@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
+import { buttonVariants } from "@/components/ui/button";
 import { ProductCategoryForm } from "@/features/admin-product-categories/components/product-category-form";
+import { AdminPageHeader } from "@/features/admin-shell/components/admin-page-header";
 import { getAdminProductCategoryBySlug } from "@/server/admin/admin-product-categories.service";
 
 export const metadata: Metadata = { title: "Sửa danh mục | Quản trị" };
@@ -26,19 +28,17 @@ export default function AdminEditProductCategoryPage({
   params: Promise<{ slug: string }>;
 }) {
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto w-full max-w-7xl space-y-6">
       <Link
         href="/admin/danh-muc"
-        className="text-sm font-medium text-blue-700 hover:underline"
+        className={buttonVariants({ variant: "link", size: "sm" })}
       >
         Về danh sách danh mục
       </Link>
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold">Chỉnh sửa danh mục</h1>
-        <p className="text-sm text-neutral-600">
-          Cập nhật nội dung, thứ tự hoặc trạng thái hiển thị của danh mục.
-        </p>
-      </header>
+      <AdminPageHeader
+        title="Chỉnh sửa danh mục"
+        description="Cập nhật nội dung, thứ tự hoặc trạng thái hiển thị của danh mục."
+      />
       <Suspense fallback={<p role="status">Đang tải danh mục…</p>}>
         <EditProductCategory params={params} />
       </Suspense>

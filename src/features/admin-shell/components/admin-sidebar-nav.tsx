@@ -1,42 +1,60 @@
 "use client";
 
+import {
+  ChartNoAxesColumnIncreasingIcon,
+  PackageIcon,
+  ShoppingBagIcon,
+  TagsIcon,
+  UserRoundIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import {
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from "@/components/ui/sidebar";
 
 const navItems = [
-  { href: "/admin", label: "Tổng quan" },
-  { href: "/admin/tai-khoan", label: "Tài khoản" },
-  { href: "/admin/danh-muc", label: "Danh mục" },
-  { href: "/admin/san-pham", label: "Sản phẩm" },
-  { href: "/admin/don-hang", label: "Đơn hàng" },
+  {
+    href: "/admin",
+    label: "Tổng quan",
+    icon: ChartNoAxesColumnIncreasingIcon,
+  },
+  { href: "/admin/don-hang", label: "Đơn hàng", icon: ShoppingBagIcon },
+  { href: "/admin/san-pham", label: "Sản phẩm", icon: PackageIcon },
+  { href: "/admin/danh-muc", label: "Danh mục", icon: TagsIcon },
+  { href: "/admin/tai-khoan", label: "Tài khoản", icon: UserRoundIcon },
 ];
 
 export function AdminSidebarNav() {
   const pathname = usePathname();
 
   return (
-    <ul className="space-y-1">
-      {navItems.map((item) => {
+    <SidebarMenu>
+      {navItems.map(({ href, label, icon: Icon }) => {
         const isActive =
-          pathname === item.href ||
-          (item.href !== "/admin" && pathname.startsWith(`${item.href}/`));
+          pathname === href ||
+          (href !== "/admin" && pathname.startsWith(`${href}/`));
 
         return (
-          <li key={item.href}>
-            <Link
-              href={item.href}
-              aria-current={isActive ? "page" : undefined}
-              className={
-                isActive
-                  ? "block rounded-lg bg-neutral-800 px-3 py-2 text-sm font-semibold text-white"
-                  : "block rounded-lg px-3 py-2 text-sm font-medium text-neutral-300 hover:bg-neutral-800 hover:text-white"
+          <SidebarMenuItem key={href}>
+            <SidebarMenuButton
+              isActive={isActive}
+              render={
+                <Link
+                  href={href}
+                  aria-current={isActive ? "page" : undefined}
+                />
               }
+              tooltip={label}
             >
-              {item.label}
-            </Link>
-          </li>
+              <Icon />
+              <span>{label}</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
         );
       })}
-    </ul>
+    </SidebarMenu>
   );
 }

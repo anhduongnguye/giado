@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { setAdminProductCategoryActive } from "@/server/admin/admin-product-categories.service";
 import { hasAdminSession } from "@/server/admin/admin.auth";
+import { setAdminProductCategoryActive } from "@/server/admin/admin-product-categories.service";
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 

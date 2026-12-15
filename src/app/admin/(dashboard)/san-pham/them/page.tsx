@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { buttonVariants } from "@/components/ui/button";
 import { ProductForm } from "@/features/admin-products/components/product-form";
+import { AdminPageHeader } from "@/features/admin-shell/components/admin-page-header";
 import { hasAdminSession } from "@/server/admin/admin.auth";
 import { getAdminProductCategories } from "@/server/admin/admin-product-categories.service";
 
@@ -19,20 +21,17 @@ async function AddProductForm() {
 
 export default function AdminNewProductPage() {
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto w-full max-w-7xl space-y-6">
       <Link
         href="/admin/san-pham"
-        className="text-sm font-medium text-blue-700 hover:underline"
+        className={buttonVariants({ variant: "link", size: "sm" })}
       >
         Về danh sách sản phẩm
       </Link>
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold">Thêm sản phẩm</h1>
-        <p className="text-sm text-neutral-600">
-          Điền thông tin sản phẩm, chọn danh mục và quyết định sản phẩm có được
-          hiển thị công khai ngay hay chưa.
-        </p>
-      </header>
+      <AdminPageHeader
+        title="Thêm sản phẩm"
+        description="Điền thông tin sản phẩm, chọn danh mục và quyết định sản phẩm có được hiển thị công khai ngay hay chưa."
+      />
       <Suspense fallback={<p role="status">Đang tải biểu mẫu…</p>}>
         <AddProductForm />
       </Suspense>

@@ -12,6 +12,11 @@
       "!src/server/db/database.types.ts"
     ]
   },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
   "linter": {
     "domains": {
       "next": "recommended",

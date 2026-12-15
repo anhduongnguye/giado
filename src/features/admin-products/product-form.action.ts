@@ -5,12 +5,12 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { ProductFormState } from "@/features/admin-products/product-form.types";
 import { isProductCategorySlug } from "@/features/products/product-categories";
+import { hasAdminSession } from "@/server/admin/admin.auth";
+import { getAdminProductCategoryBySlug } from "@/server/admin/admin-product-categories.service";
 import {
   createAdminProduct,
   updateAdminProduct,
 } from "@/server/admin/admin-products.service";
-import { getAdminProductCategoryBySlug } from "@/server/admin/admin-product-categories.service";
-import { hasAdminSession } from "@/server/admin/admin.auth";
 
 const idPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
