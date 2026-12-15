@@ -27,6 +27,10 @@ async function AccountDetails() {
         <code className="font-semibold">
           20261213170000_add_admin_account_address.sql
         </code>{" "}
+        và{" "}
+        <code className="font-semibold">
+          20261213190000_rename_admin_account_display_name_to_name.sql
+        </code>{" "}
         trong Supabase, sau đó tải lại trang.
       </p>
     );
@@ -37,7 +41,7 @@ async function AccountDetails() {
       <dl className="grid gap-5 rounded-xl border border-neutral-200 bg-white p-6 sm:grid-cols-2 lg:grid-cols-3">
         <div className="space-y-1">
           <dt className="text-sm text-neutral-500">Họ và tên</dt>
-          <dd className="font-medium">{account.displayName}</dd>
+          <dd className="font-medium">{account.name}</dd>
         </div>
         <div className="space-y-1">
           <dt className="text-sm text-neutral-500">Tên tài khoản</dt>

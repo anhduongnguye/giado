@@ -4,18 +4,17 @@ import { Suspense } from "react";
 import { LatestBlogPosts } from "@/features/blog/components/latest-blog-posts";
 import { ProductCategoryGrid } from "@/features/products/components/product-category-grid";
 import { ProductGrid } from "@/features/products/components/product-grid";
-import { StoreIntroduction } from "@/features/store/components/store-introduction";
+import { StoreBanner } from "@/features/store/components/store-banner";
 import { listActiveProductCategories } from "@/server/products/product-categories.repository";
 import {
   countActiveProductsByCategory,
   listActiveProducts,
 } from "@/server/products/products.repository";
-import { getStoreProfile } from "@/server/store/store.service";
+import "@fontsource/be-vietnam-pro/800.css";
 
 async function StorefrontContent() {
   await connection();
-  const [store, categoryCounts, categories] = await Promise.all([
-    getStoreProfile(),
+  const [categoryCounts, categories] = await Promise.all([
     countActiveProductsByCategory(),
     listActiveProductCategories(),
   ]);
@@ -37,19 +36,14 @@ async function StorefrontContent() {
 
   return (
     <>
-      <StoreIntroduction
-        name={store?.name ?? "Giá đỡ điện thoại"}
-        description={store?.description ?? ""}
-        heroProduct={featuredProducts[0]}
-      />
       <section aria-labelledby="product-categories" className="space-y-6">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#738171]">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#bd4800]">
             Tìm theo nhu cầu
           </p>
           <h2
             id="product-categories"
-            className="mt-2 text-2xl font-semibold tracking-tight text-[#29372f] sm:text-3xl"
+            className="mt-3 scroll-mt-40 text-2xl font-extrabold tracking-tight text-neutral-900 uppercase sm:text-4xl"
           >
             Danh mục sản phẩm
           </h2>
@@ -62,18 +56,18 @@ async function StorefrontContent() {
       <section aria-labelledby="featured-products" className="space-y-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#738171]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#bd4800]">
               Lựa chọn dành cho bạn
             </p>
             <h2
               id="featured-products"
-              className="mt-2 text-2xl font-semibold tracking-tight text-[#29372f] sm:text-3xl"
+              className="mt-3 scroll-mt-40 text-2xl font-extrabold tracking-tight text-neutral-900 uppercase sm:text-4xl"
             >
               Sản phẩm nổi bật
             </h2>
           </div>
           <Link
-            className="inline-flex items-center gap-2 rounded-full bg-[#29372f] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#405647] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#29372f]"
+            className="inline-flex items-center gap-2 bg-neutral-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-orange-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#29372f]"
             href="/san-pham"
           >
             Xem tất cả sản phẩm <span aria-hidden="true">→</span>
@@ -84,14 +78,14 @@ async function StorefrontContent() {
       {hotProducts.length > 0 && (
         <section aria-labelledby="hot-products" className="space-y-6">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#738171]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#bd4800]">
               Khám phá thêm
             </p>
             <h2
               id="hot-products"
-              className="mt-2 text-2xl font-semibold tracking-tight text-[#29372f] sm:text-3xl"
+              className="mt-3 scroll-mt-40 text-2xl font-extrabold tracking-tight text-neutral-900 uppercase sm:text-4xl"
             >
-              Sản phẩm hot
+              Gợi ý khác
             </h2>
           </div>
           <ProductGrid products={hotProducts} />
@@ -104,17 +98,20 @@ async function StorefrontContent() {
 export default function Home() {
   return (
     <>
-      <main className="mx-auto max-w-7xl space-y-12 px-5 py-8 sm:space-y-16 sm:px-8 sm:py-12 lg:px-12 lg:py-14">
-        <Suspense
-          fallback={
-            <div className="space-y-8" role="status">
-              <div className="h-[360px] animate-pulse rounded-[2rem] bg-stone-200 sm:h-[440px]" />
-              <p className="text-sm text-stone-500">Đang tải cửa hàng…</p>
-            </div>
-          }
-        >
-          <StorefrontContent />
-        </Suspense>
+      <StoreBanner facebook={process.env.MAKI_FACEBOOK_URL?.trim()} />
+      <main>
+        <div className="mx-auto max-w-7xl space-y-12 px-5 py-8 sm:space-y-16 sm:px-8 sm:py-12 lg:px-12 lg:py-14">
+          <Suspense
+            fallback={
+              <div className="space-y-8" role="status">
+                <div className="h-[360px] animate-pulse rounded-[2rem] bg-stone-200 sm:h-[440px]" />
+                <p className="text-sm text-stone-500">Đang tải cửa hàng…</p>
+              </div>
+            }
+          >
+            <StorefrontContent />
+          </Suspense>
+        </div>
       </main>
       <LatestBlogPosts />
     </>

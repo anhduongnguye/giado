@@ -4,7 +4,7 @@ import type { AccountProfileValues } from "@/features/admin-account/account.type
 import { getPrivilegedSupabaseClient } from "@/server/db/client";
 
 const accountProfileColumns =
-  "id, username, display_name, phone, email, address, created_at";
+  "id, username, name, phone, email, address, created_at";
 
 export async function findActiveAccountByUsername(username: string) {
   const { data, error } = await getPrivilegedSupabaseClient()
@@ -56,7 +56,7 @@ export async function updateAccountProfile(
   const { data, error } = await getPrivilegedSupabaseClient()
     .from("accounts")
     .update({
-      display_name: profile.displayName,
+      name: profile.name,
       phone: profile.phone || null,
       email: profile.email || null,
       address: profile.address,

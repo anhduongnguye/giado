@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-150 -150 300 300" fill="none" stroke="#fff6cf">
+<title>Trống đồng</title>
+ <circle r="146" fill="#ffc277" stroke-width="4"/>
+ <circle r="137" stroke-width="10" stroke-dasharray="2 4"/>
+ <circle r="129" stroke-width="2"/>
+ <circle r="119" stroke-width="13" stroke-dasharray="1 3"/>
+ <circle r="109" stroke-width="2"/>
+ <circle r="95" stroke-width="2"/>
+ <circle r="91"/>
+ <circle r="85" stroke-width="6" stroke-dasharray="1 2"/>
+ <circle r="79" stroke-width="2"/>
+ <circle r="75"/>
+ <circle r="69" stroke-width="6" stroke-dasharray="2 4"/>
+ <circle r="63" stroke-width="2"/>
+ <defs>
+   <g id="arc" fill="#fff6cf">
+    <path d="M0 0L-10 -28 0 -60 10 -28Z"/>
+    <path d="M-25 -99L-8 -103 -17 -107 1 -105 18 -96 4 -99 -1 -97 -6 -101Z"/>
+    <path d="M-16 -124L-9 -113 -2 -124 5 -113 12 -124 19 -113 26 -123" stroke-width="3" fill="none"/>
+   </g>
+   <g id="quarter"><use href="#arc"/><use href="#arc" transform="rotate(30)"/><use href="#arc" transform="rotate(60)"/></g>
+ </defs>
+ <use href="#quarter"/><use href="#quarter" transform="rotate(90)"/><use href="#quarter" transform="rotate(180)"/><use href="#quarter" transform="rotate(270)"/>
+</svg>

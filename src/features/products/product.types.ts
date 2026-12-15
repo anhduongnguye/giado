@@ -2,8 +2,7 @@ export type ProductCategory = {
   slug: string;
   name: string;
   description: string;
-  label: string;
-  sortOrder: number;
+  priority: number;
   isActive: boolean;
   createdAt: string;
 };
@@ -45,8 +44,7 @@ export type NewProductCategoryInput = {
   slug: string;
   name: string;
   description: string;
-  label: string;
-  sortOrder: number;
+  priority: number;
   isActive: boolean;
 };
 

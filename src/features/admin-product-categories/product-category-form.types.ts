@@ -1,14 +1,12 @@
 export type ProductCategoryFormField =
   | "name"
   | "description"
-  | "label"
-  | "sortOrder";
+  | "priority";
 
 export type ProductCategoryFormValues = {
   name: string;
   description: string;
-  label: string;
-  sortOrder: string;
+  priority: string;
   isActive: boolean;
 };
 

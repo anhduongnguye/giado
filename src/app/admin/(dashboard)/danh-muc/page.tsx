@@ -47,7 +47,7 @@ async function AdminCategories() {
               className="whitespace-nowrap px-4 py-3 font-semibold"
               scope="col"
             >
-              Vị trí
+              Ưu tiên
             </th>
             <th
               className="whitespace-nowrap px-4 py-3 font-semibold"
@@ -77,9 +77,6 @@ async function AdminCategories() {
                   >
                     {category.name}
                   </Link>
-                  <p className="text-xs font-medium text-neutral-500">
-                    {category.label}
-                  </p>
                   <p className="font-mono text-xs text-neutral-500">
                     {category.slug}
                   </p>
@@ -90,7 +87,7 @@ async function AdminCategories() {
                   )}
                 </div>
               </td>
-              <td className="px-4 py-4">{category.sortOrder}</td>
+              <td className="px-4 py-4">{category.priority}</td>
               <td className="px-4 py-4">
                 {productCounts.get(category.slug) ?? 0}
               </td>

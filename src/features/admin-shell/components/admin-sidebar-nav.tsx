@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const navItems = [
+  { href: "/admin", label: "Tổng quan" },
   { href: "/admin/tai-khoan", label: "Tài khoản" },
   { href: "/admin/danh-muc", label: "Danh mục" },
   { href: "/admin/san-pham", label: "Sản phẩm" },
@@ -17,7 +18,8 @@ export function AdminSidebarNav() {
     <ul className="space-y-1">
       {navItems.map((item) => {
         const isActive =
-          pathname === item.href || pathname.startsWith(`${item.href}/`);
+          pathname === item.href ||
+          (item.href !== "/admin" && pathname.startsWith(`${item.href}/`));
 
         return (
           <li key={item.href}>

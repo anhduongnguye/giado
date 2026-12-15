@@ -1,7 +1,7 @@
 export type AdminAccountProfile = {
   id: string;
   username: string;
-  displayName: string;
+  name: string;
   phone: string | null;
   email: string | null;
   address: string;
@@ -9,7 +9,7 @@ export type AdminAccountProfile = {
 };
 
 export type AccountProfileValues = {
-  displayName: string;
+  name: string;
   phone: string;
   email: string;
   address: string;

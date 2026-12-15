@@ -15,7 +15,7 @@ export function BlogPostCard({ post }: { post: BlogPost }) {
   return (
     <li className="h-full">
       <Link
-        className="group flex h-full flex-col overflow-hidden rounded-[1.4rem] border border-stone-200 bg-white transition hover:-translate-y-1 hover:border-stone-300 hover:shadow-[0_18px_42px_-24px_rgba(34,45,36,0.35)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#29372f]"
+        className="group flex h-full flex-col overflow-hidden rounded-sm border border-stone-200 bg-white transition hover:-translate-y-1 hover:border-stone-300 hover:shadow-[0_18px_42px_-24px_rgba(34,45,36,0.35)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#191919]"
         href={`/bai-viet/${post.slug}`}
       >
         <div className="relative aspect-[16/10] overflow-hidden bg-[#eeeae1]">
@@ -34,17 +34,17 @@ export function BlogPostCard({ post }: { post: BlogPost }) {
             </time>
             <span
               aria-hidden="true"
-              className="size-1 rounded-full bg-[#9ba596]"
+              className="size-1 rounded-sm bg-[#9ba596]"
             />
             <span>{post.category}</span>
           </div>
-          <h3 className="mt-3 text-lg font-semibold leading-snug tracking-tight text-[#29372f] transition group-hover:text-[#657a67] sm:text-xl">
+          <h3 className="mt-3 text-lg font-semibold leading-snug tracking-tight text-[#191919] transition group-hover:text-[#b64200] sm:text-xl">
             {post.title}
           </h3>
           <p className="mt-3 line-clamp-3 flex-1 text-sm leading-6 text-stone-600">
             {post.excerpt}
           </p>
-          <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#526b57] transition group-hover:gap-3">
+          <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#b64200] transition group-hover:gap-3">
             Đọc bài viết <span aria-hidden="true">→</span>
           </span>
         </div>

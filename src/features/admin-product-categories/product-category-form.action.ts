@@ -36,8 +36,7 @@ export async function saveProductCategoryAction(
   const values = {
     name: readText(formData.get("name")),
     description: readText(formData.get("description")),
-    label: readText(formData.get("label")),
-    sortOrder: readText(formData.get("sortOrder")),
+    priority: readText(formData.get("priority")),
     isActive: formData.get("isActive") === "on",
   };
   const fieldErrors: NonNullable<ProductCategoryFormState["fieldErrors"]> = {};
@@ -49,12 +48,8 @@ export async function saveProductCategoryAction(
   if (values.description.length > 500) {
     fieldErrors.description = "Mô tả tối đa 500 ký tự.";
   }
-  if (!values.label.trim()) fieldErrors.label = "Vui lòng nhập nhãn hiển thị.";
-  else if (values.label.length > 60) {
-    fieldErrors.label = "Nhãn hiển thị tối đa 60 ký tự.";
-  }
-  if (!/^\d+$/.test(values.sortOrder) || Number(values.sortOrder) > 9999) {
-    fieldErrors.sortOrder = "Thứ tự cần là số nguyên từ 0 đến 9999.";
+  if (!/^\d+$/.test(values.priority) || Number(values.priority) > 9999) {
+    fieldErrors.priority = "Thứ tự ưu tiên cần là số nguyên từ 0 đến 9999.";
   }
 
   const baseSlug = slugifyProductCategory(values.name);
@@ -68,8 +63,7 @@ export async function saveProductCategoryAction(
   const input = {
     name: values.name.trim(),
     description: values.description.trim(),
-    label: values.label.trim(),
-    sortOrder: Number(values.sortOrder),
+    priority: Number(values.priority),
     isActive: values.isActive,
   };
 

@@ -54,7 +54,6 @@ export async function POST(request: Request) {
   const input = body as Record<string, unknown>;
   const name = input.name;
   const description = input.description ?? "";
-  const label = input.label;
   const categories = await getAdminProductCategories();
   if (!categories) {
     return Response.json(
@@ -62,7 +61,7 @@ export async function POST(request: Request) {
       { status: 401, headers },
     );
   }
-  const sortOrder = input.sortOrder ?? categories.length;
+  const priority = input.priority ?? categories.length;
   const isActive = input.isActive ?? true;
 
   if (
@@ -71,17 +70,14 @@ export async function POST(request: Request) {
     name.length > 120 ||
     typeof description !== "string" ||
     description.length > 500 ||
-    typeof label !== "string" ||
-    !label.trim() ||
-    label.length > 60 ||
-    typeof sortOrder !== "number" ||
-    !Number.isInteger(sortOrder) ||
-    sortOrder < 0 ||
-    sortOrder > 9999 ||
+    typeof priority !== "number" ||
+    !Number.isInteger(priority) ||
+    priority < 0 ||
+    priority > 9999 ||
     typeof isActive !== "boolean"
   ) {
     return Response.json(
-      { message: "Tên, nhãn, mô tả hoặc thứ tự danh mục chưa hợp lệ." },
+      { message: "Tên, mô tả hoặc thứ tự ưu tiên danh mục chưa hợp lệ." },
       { status: 400, headers },
     );
   }
@@ -101,8 +97,7 @@ export async function POST(request: Request) {
       slug,
       name: name.trim(),
       description: description.trim(),
-      label: label.trim(),
-      sortOrder,
+      priority,
       isActive,
     });
     if (!result) {

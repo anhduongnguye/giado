@@ -15,7 +15,7 @@ export async function POST(request: Request) {
   );
   const location =
     result === "authenticated"
-      ? "/admin/san-pham"
+      ? "/admin"
       : `/admin/dang-nhap?loi=${result === "unavailable" ? "unavailable" : result}`;
 
   return new Response(null, {

@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Thêm danh mục | Quản trị" };
 async function AddProductCategoryForm() {
   const categories = await getAdminProductCategories();
   if (!categories) redirect("/admin/dang-nhap");
-  return <ProductCategoryForm defaultSortOrder={categories.length} />;
+  return <ProductCategoryForm defaultPriority={categories.length} />;
 }
 
 export default function AdminNewProductCategoryPage() {

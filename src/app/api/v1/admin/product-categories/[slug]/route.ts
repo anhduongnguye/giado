@@ -90,26 +90,16 @@ export async function PATCH(request: Request, { params }: RouteContext) {
     }
     patch.description = input.description.trim();
   }
-  if (input.label !== undefined) {
+  if (input.priority !== undefined) {
     if (
-      typeof input.label !== "string" ||
-      !input.label.trim() ||
-      input.label.length > 60
+      typeof input.priority !== "number" ||
+      !Number.isInteger(input.priority) ||
+      input.priority < 0 ||
+      input.priority > 9999
     ) {
-      return invalid("Nhãn danh mục chưa hợp lệ.");
+      return invalid("Thứ tự ưu tiên chưa hợp lệ.");
     }
-    patch.label = input.label.trim();
-  }
-  if (input.sortOrder !== undefined) {
-    if (
-      typeof input.sortOrder !== "number" ||
-      !Number.isInteger(input.sortOrder) ||
-      input.sortOrder < 0 ||
-      input.sortOrder > 9999
-    ) {
-      return invalid("Thứ tự hiển thị chưa hợp lệ.");
-    }
-    patch.sortOrder = input.sortOrder;
+    patch.priority = input.priority;
   }
   if (input.isActive !== undefined) {
     if (typeof input.isActive !== "boolean") {

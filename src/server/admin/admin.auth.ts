@@ -125,7 +125,7 @@ export const getCurrentAdminAccount = cache(
       return {
         id: account.id,
         username: account.username,
-        displayName: account.display_name,
+        name: account.name,
         phone: account.phone,
         email: account.email,
         address: account.address,

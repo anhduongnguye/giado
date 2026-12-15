@@ -1,48 +1,17 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { CartProvider } from "@/features/cart/cart-provider";
-import { CartLink } from "@/features/cart/components/cart-link";
 import { SiteFooter } from "@/features/store/components/site-footer";
+import { StoreHeader } from "@/features/store/components/store-header";
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
     <CartProvider>
-      <div className="flex min-h-svh flex-col bg-[#faf9f6] text-[#28271f] [&>main]:flex-1">
-        <header className="sticky top-0 z-30 border-b border-stone-200/80 bg-[#faf9f6]/90 backdrop-blur-xl">
-          <nav
-            aria-label="Điều hướng chính"
-            className="mx-auto flex h-[76px] max-w-7xl items-center justify-between gap-5 px-5 sm:px-8 lg:px-12"
-          >
-            <Link className="flex shrink-0 items-center gap-3" href="/">
-              <span className="flex size-10 items-center justify-center rounded-2xl bg-[#29372f] text-sm font-semibold tracking-tight text-white">
-                GĐ
-              </span>
-              <span className="leading-tight">
-                <span className="block font-semibold tracking-tight">
-                  Giá đỡ điện thoại
-                </span>
-                <span className="mt-1 block text-[10px] font-medium uppercase tracking-[0.18em] text-stone-500">
-                  Phụ kiện mỗi ngày
-                </span>
-              </span>
-            </Link>
-            <div className="flex items-center gap-5 sm:gap-8">
-              <Link
-                className="hidden text-sm font-medium text-stone-600 transition hover:text-[#29372f] sm:inline-flex"
-                href="/"
-              >
-                Trang chủ
-              </Link>
-              <Link
-                className="hidden text-sm font-medium text-stone-600 transition hover:text-[#29372f] sm:inline-flex"
-                href="/san-pham"
-              >
-                Sản phẩm
-              </Link>
-              <CartLink />
-            </div>
-          </nav>
-        </header>
+      <div className="flex min-h-svh flex-col bg-white text-[#28271f] [&>main]:flex-1">
+        <StoreHeader
+          email={process.env.MAKI_EMAIL?.trim()}
+          phone={process.env.MAKI_PHONE?.trim()}
+          address={process.env.MAKI_ADDRESS?.trim()}
+        />
         {children}
         <SiteFooter />
       </div>

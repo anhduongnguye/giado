@@ -44,16 +44,12 @@ async function AdminProductCategory({
       </p>
       <dl className="grid gap-3 border-t border-neutral-200 pt-4 text-sm">
         <div className="flex gap-3">
-          <dt className="w-36 shrink-0 text-neutral-500">Nhãn ngắn</dt>
-          <dd>{category.label}</dd>
-        </div>
-        <div className="flex gap-3">
           <dt className="w-36 shrink-0 text-neutral-500">Mã URL</dt>
           <dd className="font-mono">{category.slug}</dd>
         </div>
         <div className="flex gap-3">
-          <dt className="w-36 shrink-0 text-neutral-500">Vị trí hiển thị</dt>
-          <dd>{category.sortOrder}</dd>
+          <dt className="w-36 shrink-0 text-neutral-500">Thứ tự ưu tiên</dt>
+          <dd>{category.priority}</dd>
         </div>
         <div className="flex gap-3">
           <dt className="w-36 shrink-0 text-neutral-500">Sản phẩm đang gắn</dt>

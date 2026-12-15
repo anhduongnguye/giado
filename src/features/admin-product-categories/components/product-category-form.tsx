@@ -12,10 +12,10 @@ const fieldClassName =
 
 export function ProductCategoryForm({
   category,
-  defaultSortOrder = 0,
+  defaultPriority = 0,
 }: {
   category?: ProductCategory;
-  defaultSortOrder?: number;
+  defaultPriority?: number;
 }) {
   const [state, formAction, pending] = useActionState(
     saveProductCategoryAction,
@@ -86,61 +86,34 @@ export function ProductCategoryForm({
           )}
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2">
-          <div className="space-y-2">
-            <label className="block text-sm font-medium" htmlFor="label">
-              Nhãn ngắn
-            </label>
-            <input
-              className={fieldClassName}
-              id="label"
-              name="label"
-              type="text"
-              maxLength={60}
-              placeholder="VD: XE MÁY"
-              defaultValue={state.values?.label ?? category?.label ?? ""}
-              aria-invalid={state.fieldErrors?.label ? true : undefined}
-              aria-describedby={
-                state.fieldErrors?.label ? "label-error" : undefined
-              }
-              required
-            />
-            {state.fieldErrors?.label && (
-              <p className="text-sm text-red-700" id="label-error">
-                {state.fieldErrors.label}
-              </p>
-            )}
-          </div>
-
-          <div className="space-y-2">
-            <label className="block text-sm font-medium" htmlFor="sortOrder">
-              Vị trí hiển thị
-            </label>
-            <input
-              className={fieldClassName}
-              id="sortOrder"
-              name="sortOrder"
-              type="number"
-              min={0}
-              max={9999}
-              step={1}
-              inputMode="numeric"
-              defaultValue={
-                state.values?.sortOrder ??
-                String(category?.sortOrder ?? defaultSortOrder)
-              }
-              aria-invalid={state.fieldErrors?.sortOrder ? true : undefined}
-              aria-describedby={
-                state.fieldErrors?.sortOrder ? "sort-order-error" : undefined
-              }
-              required
-            />
-            {state.fieldErrors?.sortOrder && (
-              <p className="text-sm text-red-700" id="sort-order-error">
-                {state.fieldErrors.sortOrder}
-              </p>
-            )}
-          </div>
+        <div className="max-w-xs space-y-2">
+          <label className="block text-sm font-medium" htmlFor="priority">
+            Thứ tự ưu tiên
+          </label>
+          <input
+            className={fieldClassName}
+            id="priority"
+            name="priority"
+            type="number"
+            min={0}
+            max={9999}
+            step={1}
+            inputMode="numeric"
+            defaultValue={
+              state.values?.priority ??
+              String(category?.priority ?? defaultPriority)
+            }
+            aria-invalid={state.fieldErrors?.priority ? true : undefined}
+            aria-describedby={
+              state.fieldErrors?.priority ? "priority-error" : undefined
+            }
+            required
+          />
+          {state.fieldErrors?.priority && (
+            <p className="text-sm text-red-700" id="priority-error">
+              {state.fieldErrors.priority}
+            </p>
+          )}
         </div>
       </div>
 

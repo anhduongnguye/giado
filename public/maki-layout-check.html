@@ -1,0 +1,8 @@
+<style>body{margin:0}iframe{display:block;border:0}</style>
+<iframe title="Desktop" width="1440" height="920" src="/"></iframe>
+<div style="display:flex;gap:10px"><iframe title="Mobile" width="390" height="650" src="/"></iframe><iframe title="Tablet" width="1040" height="920" src="/"></iframe></div>
+<script>
+window.onload=()=>{const frames=[...document.querySelectorAll("iframe")].map(f=>f.contentDocument);
+setTimeout(()=>{frames[1].querySelectorAll('button[aria-pressed]')[1]?.click();frames[2].querySelectorAll('button[aria-pressed]')[2]?.click()},600)
+}
+</script>

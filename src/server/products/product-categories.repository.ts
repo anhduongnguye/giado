@@ -12,14 +12,13 @@ import {
 } from "@/server/db/client";
 
 const categoryColumns =
-  "slug, name, description, label, sort_order, is_active, created_at";
+  "slug, name, description, priority, is_active, created_at";
 
 function toProductCategory(row: {
   slug: string;
   name: string;
   description: string;
-  label: string;
-  sort_order: number;
+  priority: number;
   is_active: boolean;
   created_at: string;
 }): ProductCategory {
@@ -27,8 +26,7 @@ function toProductCategory(row: {
     slug: row.slug,
     name: row.name,
     description: row.description,
-    label: row.label,
-    sortOrder: row.sort_order,
+    priority: row.priority,
     isActive: row.is_active,
     createdAt: row.created_at,
   };
@@ -39,7 +37,7 @@ export async function listActiveProductCategories() {
     .from("product_categories")
     .select(categoryColumns)
     .eq("is_active", true)
-    .order("sort_order")
+    .order("priority")
     .order("name");
 
   if (error) {
@@ -65,7 +63,7 @@ export async function listProductCategoriesForAdmin() {
   const { data, error } = await getPrivilegedSupabaseClient()
     .from("product_categories")
     .select(categoryColumns)
-    .order("sort_order")
+    .order("priority")
     .order("name");
 
   if (error) {
@@ -96,8 +94,7 @@ export async function insertProductCategory(
       slug: input.slug,
       name: input.name,
       description: input.description,
-      label: input.label,
-      sort_order: input.sortOrder,
+      priority: input.priority,
       is_active: input.isActive,
     });
 
@@ -118,14 +115,12 @@ export async function updateProductCategory(
   const dbPatch: {
     name?: string;
     description?: string;
-    label?: string;
-    sort_order?: number;
+    priority?: number;
     is_active?: boolean;
   } = {};
   if (patch.name !== undefined) dbPatch.name = patch.name;
   if (patch.description !== undefined) dbPatch.description = patch.description;
-  if (patch.label !== undefined) dbPatch.label = patch.label;
-  if (patch.sortOrder !== undefined) dbPatch.sort_order = patch.sortOrder;
+  if (patch.priority !== undefined) dbPatch.priority = patch.priority;
   if (patch.isActive !== undefined) dbPatch.is_active = patch.isActive;
 
   const { data, error } = await getPrivilegedSupabaseClient()

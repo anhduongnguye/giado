@@ -105,33 +105,33 @@ export function AccountManagementForms({
             <div className="space-y-2">
               <label
                 className="block text-sm font-medium"
-                htmlFor="displayName"
+                htmlFor="name"
               >
                 Họ và tên
               </label>
               <input
                 autoComplete="name"
                 className={fieldClassName}
-                id="displayName"
-                name="displayName"
+                id="name"
+                name="name"
                 type="text"
                 maxLength={100}
                 defaultValue={
-                  profileState.values?.displayName ?? account.displayName
+                  profileState.values?.name ?? account.name
                 }
                 aria-invalid={
-                  profileState.fieldErrors?.displayName ? true : undefined
+                  profileState.fieldErrors?.name ? true : undefined
                 }
                 aria-describedby={
-                  profileState.fieldErrors?.displayName
-                    ? "display-name-error"
+                  profileState.fieldErrors?.name
+                    ? "name-error"
                     : undefined
                 }
                 required
               />
-              {profileState.fieldErrors?.displayName && (
-                <p className="text-sm text-red-700" id="display-name-error">
-                  {profileState.fieldErrors.displayName}
+              {profileState.fieldErrors?.name && (
+                <p className="text-sm text-red-700" id="name-error">
+                  {profileState.fieldErrors.name}
                 </p>
               )}
             </div>

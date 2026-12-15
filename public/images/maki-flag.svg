@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 225">
+<title>Quốc kỳ Việt Nam</title>
+ <defs>
+  <linearGradient id="red" x2=".36" y2="1">
+   <stop stop-color="#ff4b13"/><stop offset=".24" stop-color="#ef1105"/><stop offset=".36" stop-color="#a60003"/><stop offset=".54" stop-color="#fb1b06"/><stop offset=".71" stop-color="#bb0003"/><stop offset=".8" stop-color="#fc2111"/><stop offset="1" stop-color="#870000"/>
+  </linearGradient>
+  <linearGradient id="silk" x2=".96" y2=".2">
+   <stop stop-color="#ff5722"/><stop offset=".24" stop-color="#810000"/><stop offset=".45" stop-color="#ff4500"/><stop offset=".77" stop-color="#800000"/><stop offset="1" stop-color="#ff3820"/>
+  </linearGradient>
+  <path id="cloth" d="M0 69C53 28 82 76 158 29Q230 -19 247 25C198 61 261 104 229 165C206 111 153 211 85 192Q45 185 0 220Z"/>
+ </defs>
+ <use href="#cloth" fill="url(#red)"/>
+ <use href="#cloth" fill="url(#silk)" opacity=".35"/>
+ <path fill="#ffdf10" d="M114 66L124 99 161 100 131 121 141 155 112 135 82 156 94 121 65 101 102 100Z"/>
+</svg>

@@ -16,11 +16,18 @@ export type Database = {
   };
   public: {
     Tables: {
+      consultation_requests: {
+        Row: { phone: string; requested_at: string };
+        ComputedFields: never;
+        Insert: { phone: string; requested_at?: string };
+        Update: { phone?: string; requested_at?: string };
+        Relationships: [];
+      };
       accounts: {
         Row: {
           address: string;
           created_at: string;
-          display_name: string;
+          name: string;
           email: string | null;
           id: string;
           is_active: boolean;
@@ -32,7 +39,7 @@ export type Database = {
         Insert: {
           address?: string;
           created_at?: string;
-          display_name?: string;
+          name?: string;
           email?: string | null;
           id?: string;
           is_active?: boolean;
@@ -43,7 +50,7 @@ export type Database = {
         Update: {
           address?: string;
           created_at?: string;
-          display_name?: string;
+          name?: string;
           email?: string | null;
           id?: string;
           is_active?: boolean;
@@ -270,28 +277,25 @@ export type Database = {
           created_at: string;
           description: string;
           is_active: boolean;
-          label: string;
           name: string;
+          priority: number;
           slug: string;
-          sort_order: number;
         };
         Insert: {
           created_at?: string;
           description?: string;
           is_active?: boolean;
-          label?: string;
           name: string;
+          priority?: number;
           slug: string;
-          sort_order?: number;
         };
         Update: {
           created_at?: string;
           description?: string;
           is_active?: boolean;
-          label?: string;
           name?: string;
+          priority?: number;
           slug?: string;
-          sort_order?: number;
         };
         Relationships: [];
       };

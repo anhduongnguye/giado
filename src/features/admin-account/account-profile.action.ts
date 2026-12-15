@@ -20,17 +20,17 @@ export async function updateAccountProfileAction(
   if (!(await hasAdminSession())) redirect("/admin/dang-nhap");
 
   const values = {
-    displayName: readText(formData.get("displayName")),
+    name: readText(formData.get("name")),
     phone: readText(formData.get("phone")).trim(),
     email: readText(formData.get("email")).trim().toLowerCase(),
     address: readText(formData.get("address")).trim(),
   };
   const fieldErrors: NonNullable<AccountProfileFormState["fieldErrors"]> = {};
 
-  if (!values.displayName.trim()) {
-    fieldErrors.displayName = "Vui lòng nhập tên hiển thị.";
-  } else if (values.displayName.trim().length > 100) {
-    fieldErrors.displayName = "Tên hiển thị tối đa 100 ký tự.";
+  if (!values.name.trim()) {
+    fieldErrors.name = "Vui lòng nhập họ và tên.";
+  } else if (values.name.trim().length > 100) {
+    fieldErrors.name = "Họ và tên tối đa 100 ký tự.";
   }
   if (values.phone && !phonePattern.test(values.phone)) {
     fieldErrors.phone =
@@ -52,7 +52,7 @@ export async function updateAccountProfileAction(
   let updated: Awaited<ReturnType<typeof updateAdminAccountProfile>>;
   try {
     updated = await updateAdminAccountProfile({
-      displayName: values.displayName.trim(),
+      name: values.name.trim(),
       phone: values.phone,
       email: values.email,
       address: values.address,
