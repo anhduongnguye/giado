@@ -77,15 +77,22 @@ function validateOrder(input: unknown) {
 
   const normalizedItems = new Map<
     string,
-    { quantity: number; expectedUnitPrice: number }
+    {
+      slug: string;
+      variantId: string | null;
+      quantity: number;
+      expectedUnitPrice: number;
+    }
   >();
   for (const item of items) {
     if (!item || typeof item !== "object" || Array.isArray(item)) {
       return { message: "Thông tin sản phẩm trong giỏ chưa hợp lệ." };
     }
     const record = item as Record<string, unknown>;
-    const { slug, quantity, expectedUnitPrice } = record;
+    const { slug, quantity, expectedUnitPrice, variantId = null } = record;
     if (
+      (variantId !== null &&
+        (typeof variantId !== "string" || !requestIdPattern.test(variantId))) ||
       typeof slug !== "string" ||
       slug.length > 120 ||
       !slugPattern.test(slug) ||
@@ -101,10 +108,12 @@ function validateOrder(input: unknown) {
       return { message: "Thông tin sản phẩm trong giỏ chưa hợp lệ." };
     }
 
-    const existing = normalizedItems.get(slug);
+    const key = variantId ?? slug;
+    const existing = normalizedItems.get(key);
     if (existing) {
       const combinedQuantity = existing.quantity + quantity;
       if (
+        existing.slug !== slug ||
         existing.expectedUnitPrice !== expectedUnitPrice ||
         combinedQuantity > MAX_ORDER_ITEM_QUANTITY
       ) {
@@ -112,15 +121,21 @@ function validateOrder(input: unknown) {
       }
       existing.quantity = combinedQuantity;
     } else {
-      normalizedItems.set(slug, { quantity, expectedUnitPrice });
+      normalizedItems.set(key, {
+        slug,
+        variantId,
+        quantity,
+        expectedUnitPrice,
+      });
     }
   }
 
   return {
     args: {
       request_id: requestId,
-      requested_items: Array.from(normalizedItems, ([slug, item]) => ({
-        slug,
+      requested_items: Array.from(normalizedItems.values(), (item) => ({
+        slug: item.slug,
+        variant_id: item.variantId,
         quantity: item.quantity,
         expected_unit_price: item.expectedUnitPrice,
       })) as Json,
@@ -150,6 +165,9 @@ function readOrderItems(value: Json): OrderConfirmationItem[] {
     }
     return {
       productSlug: item.productSlug,
+      variantId: typeof item.variantId === "string" ? item.variantId : null,
+      sku: typeof item.sku === "string" ? item.sku : null,
+      options: (item.options ?? {}) as Record<string, string>,
       productName: item.productName,
       unitPrice: item.unitPrice,
       quantity: item.quantity,
@@ -191,6 +209,13 @@ export async function createOrder(input: unknown): Promise<{
               "Yêu cầu đặt hàng đã được gửi với thông tin khác. Vui lòng tải lại trang rồi thử lại.",
           },
         };
+      case "PT422":
+        return {
+          status: 409,
+          body: {
+            message: "Không đủ tồn kho. Vui lòng kiểm tra lại số lượng.",
+          },
+        };
       case "PT412":
         return {
           status: 409,
@@ -225,6 +250,7 @@ export async function createOrder(input: unknown): Promise<{
       order.status === "pending"
         ? {
             code: order.code,
+            items: order.items,
             fullName: result.args.recipient_name,
             phone: result.args.recipient_phone,
             address: result.args.delivery_address,

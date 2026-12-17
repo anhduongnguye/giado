@@ -15,10 +15,10 @@ export const MAX_CART_ITEM_QUANTITY = 99;
 export const MAX_CART_ITEM_COUNT = 50;
 
 const storageKey = "gia-do-cart-v1";
-const productSlugPattern = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const itemKeyPattern = /^[a-z0-9]+(-[a-z0-9]+)*(?::[0-9a-f-]{36})?$/;
 
 export type CartItem = {
-  productSlug: string;
+  itemKey: string;
   quantity: number;
 };
 
@@ -26,10 +26,10 @@ type CartContextValue = {
   items: CartItem[];
   hydrated: boolean;
   cartCount: number;
-  addItem: (productSlug: string, quantity?: number) => boolean;
-  ensureItem: (productSlug: string) => boolean;
-  setQuantity: (productSlug: string, quantity: number) => void;
-  removeItem: (productSlug: string) => void;
+  addItem: (itemKey: string, quantity?: number) => boolean;
+  ensureItem: (itemKey: string) => boolean;
+  setQuantity: (itemKey: string, quantity: number) => void;
+  removeItem: (itemKey: string) => void;
   clearCart: () => void;
 };
 
@@ -44,23 +44,24 @@ function parseCart(value: string | null): CartItem[] {
 
     const items = new Map<string, number>();
     for (const entry of parsed) {
+      const key = entry?.itemKey ?? entry?.productSlug;
       if (
         !entry ||
         typeof entry !== "object" ||
-        typeof entry.productSlug !== "string" ||
-        !productSlugPattern.test(entry.productSlug) ||
+        typeof key !== "string" ||
+        !itemKeyPattern.test(key) ||
         !Number.isSafeInteger(entry.quantity) ||
         entry.quantity < 1 ||
         entry.quantity > MAX_CART_ITEM_QUANTITY
       ) {
         continue;
       }
-      items.set(entry.productSlug, entry.quantity);
+      items.set(key, entry.quantity);
       if (items.size >= MAX_CART_ITEM_COUNT) break;
     }
 
-    return Array.from(items, ([productSlug, quantity]) => ({
-      productSlug,
+    return Array.from(items, ([itemKey, quantity]) => ({
+      itemKey,
       quantity,
     }));
   } catch {
@@ -111,17 +112,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const addItem = useCallback(
-    (productSlug: string, quantity = 1) => {
+    (itemKey: string, quantity = 1) => {
       if (
-        !productSlugPattern.test(productSlug) ||
+        !itemKeyPattern.test(itemKey) ||
         !Number.isSafeInteger(quantity) ||
-        quantity < 1
+        quantity < 1 ||
+        quantity > MAX_CART_ITEM_QUANTITY
       ) {
         return false;
       }
 
       const current = itemsRef.current;
-      const existing = current.find((item) => item.productSlug === productSlug);
+      const existing = current.find((item) => item.itemKey === itemKey);
       if (existing && existing.quantity + quantity > MAX_CART_ITEM_QUANTITY) {
         return false;
       }
@@ -130,11 +132,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
       updateItems(
         existing
           ? current.map((item) =>
-              item.productSlug === productSlug
+              item.itemKey === itemKey
                 ? { ...item, quantity: item.quantity + quantity }
                 : item,
             )
-          : [...current, { productSlug, quantity }],
+          : [...current, { itemKey, quantity }],
       );
       return true;
     },
@@ -142,17 +144,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
 
   const ensureItem = useCallback(
-    (productSlug: string) => {
-      if (itemsRef.current.some((item) => item.productSlug === productSlug)) {
+    (itemKey: string) => {
+      if (itemsRef.current.some((item) => item.itemKey === itemKey)) {
         return true;
       }
-      return addItem(productSlug);
+      return addItem(itemKey);
     },
     [addItem],
   );
 
   const setQuantity = useCallback(
-    (productSlug: string, quantity: number) => {
+    (itemKey: string, quantity: number) => {
       if (!Number.isSafeInteger(quantity)) return;
       const safeQuantity = Math.max(
         1,
@@ -160,9 +162,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       );
       updateItems(
         itemsRef.current.map((item) =>
-          item.productSlug === productSlug
-            ? { ...item, quantity: safeQuantity }
-            : item,
+          item.itemKey === itemKey ? { ...item, quantity: safeQuantity } : item,
         ),
       );
     },
@@ -170,10 +170,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
 
   const removeItem = useCallback(
-    (productSlug: string) => {
-      updateItems(
-        itemsRef.current.filter((item) => item.productSlug !== productSlug),
-      );
+    (itemKey: string) => {
+      updateItems(itemsRef.current.filter((item) => item.itemKey !== itemKey));
     },
     [updateItems],
   );

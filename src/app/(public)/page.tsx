@@ -8,15 +8,15 @@ import { StoreBanner } from "@/features/store/components/store-banner";
 import { StorefrontScroll } from "@/features/store/components/storefront-scroll";
 import { listActiveProductCategories } from "@/server/products/product-categories.repository";
 import { listActiveProducts } from "@/server/products/products.repository";
+import { activeBanners } from "@/server/store/banners.repository";
+import { getStoreContacts } from "@/server/store/store.service";
 import "@fontsource/be-vietnam-pro/800.css";
 
 async function StorefrontContent() {
   await connection();
   const categories = await listActiveProductCategories();
   const [featuredProducts, hotProductsByCategory] = await Promise.all([
-    categories[0]
-      ? listActiveProducts(3, "oldest", categories[0].slug)
-      : Promise.resolve([]),
+    listActiveProducts(3, "oldest"),
     Promise.all(
       categories
         .slice(1)
@@ -83,15 +83,25 @@ async function StorefrontContent() {
   );
 }
 
+async function Banner() {
+  await connection();
+  const [contacts, slides] = await Promise.all([
+    getStoreContacts().catch(() => null),
+    activeBanners().catch(() => []),
+  ]);
+  return <StoreBanner contacts={contacts} slides={slides} />;
+}
+
 export default function Home() {
   return (
     <>
-      <StoreBanner
-        facebook={process.env.MAKI_FACEBOOK_URL?.trim()}
-        twitter={process.env.MAKI_TWITTER_URL?.trim()}
-        youtube={process.env.MAKI_YOUTUBE_URL?.trim()}
-        linkedin={process.env.MAKI_LINKEDIN_URL?.trim()}
-      />
+      <Suspense
+        fallback={
+          <div className="h-[500px] md:h-[700px] lg:h-[800px] bg-stone-100" />
+        }
+      >
+        <Banner />
+      </Suspense>
       <main>
         <div className="mx-auto max-w-7xl space-y-12 px-5 py-8 sm:space-y-16 sm:px-8 sm:py-12 lg:px-12 lg:py-14">
           <Suspense

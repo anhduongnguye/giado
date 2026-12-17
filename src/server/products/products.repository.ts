@@ -14,35 +14,45 @@ import {
   getSupabaseClient,
 } from "@/server/db/client";
 
+const commonColumns =
+  "slug,name,category,summary,description,price,image,image_alt,features,brand,priority,warranty,is_featured,content,specifications,options:product_options(name,values,priority),gallery:product_images(image,alt,variant_id,priority)";
+const variantFields =
+  "id,sku,options,price,compare_at_price,stock,image,weight,is_active";
 const productColumns =
-  "slug, name, category, summary, description, price, image, image_alt, features";
-const adminProductColumns = `id, ${productColumns}, is_active, created_at`;
-
-function toProduct(
-  row: Omit<Product, "imageAlt" | "price"> & { image_alt: string } & {
-    price: number | null;
-  },
-): Product {
+  `${commonColumns},variants:product_variants(${variantFields})` as const;
+const adminProductColumns =
+  `id,updated_at,is_active,created_at,${commonColumns},variants:product_variants(${variantFields},cost_price)` as const;
+type QueryRow = {
+  image_alt: string;
+  price: number | null;
+  options: { priority: number }[];
+  gallery: { priority: number }[];
+  variants: { sku: string }[];
+};
+function mapProduct<T extends QueryRow>(row: T) {
   const { image_alt, price, ...product } = row;
-  return { ...product, price: price ?? 0, imageAlt: image_alt };
-}
-
-function toAdminProduct(
-  row: {
-    id: string;
-    is_active: boolean;
-    created_at: string;
-  } & Omit<Product, "imageAlt" | "price"> & { image_alt: string } & {
-      price: number | null;
-    },
-): AdminProduct {
-  const { image_alt, is_active, created_at, id, price, ...product } = row;
+  const byPriority = (a: { priority: number }, b: { priority: number }) =>
+    a.priority - b.priority;
   return {
-    ...toProduct({ ...product, image_alt, price }),
-    id,
-    isActive: is_active,
-    createdAt: created_at,
+    ...product,
+    price: price ?? 0,
+    imageAlt: image_alt,
+    options: row.options.sort(byPriority),
+    gallery: row.gallery.sort(byPriority),
+    variants: row.variants.sort((a, b) => a.sku.localeCompare(b.sku)),
   };
+}
+function toProduct(row: QueryRow): Product {
+  return mapProduct(row) as unknown as Product;
+}
+function toAdminProduct(
+  row: QueryRow & { id: string; created_at: string; is_active: boolean },
+): AdminProduct {
+  return {
+    ...mapProduct(row),
+    createdAt: row.created_at,
+    isActive: row.is_active,
+  } as unknown as AdminProduct;
 }
 
 export async function listActiveProducts(
@@ -54,6 +64,8 @@ export async function listActiveProducts(
     .from("products")
     .select(productColumns)
     .eq("is_active", true)
+    .order("is_featured", { ascending: false })
+    .order("priority")
     .order("created_at", { ascending: sort === "oldest" })
     .order("slug");
   if (category) query = query.eq("category", category);
@@ -94,10 +106,24 @@ export async function listActiveProductsPage(
     .from("products")
     .select(productColumns, { count: "exact" })
     .eq("is_active", true)
+    .order("priority")
     .order("created_at", { ascending: false })
     .order("slug");
   if (category) query = query.eq("category", category);
   const { data, count, error } = await query.range(start, end);
+
+  // PostgREST omits the count on a 416. Recover it for the last-page redirect.
+  if (start > 0 && error?.code === "PGRST103") {
+    let countQuery = getSupabaseClient()
+      .from("products")
+      .select("slug", { count: "exact", head: true })
+      .eq("is_active", true);
+    if (category) countQuery = countQuery.eq("category", category);
+    const result = await countQuery;
+    if (!result.error && result.count !== null && result.count <= start) {
+      return { products: [], total: result.count };
+    }
+  }
 
   if (error)
     throw new Error("Không thể tải danh sách sản phẩm.", { cause: error });
@@ -138,6 +164,7 @@ export async function listProductsForAdmin() {
   const { data, error } = await getPrivilegedSupabaseClient()
     .from("products")
     .select(adminProductColumns)
+    .order("priority")
     .order("created_at", { ascending: false })
     .order("slug");
 

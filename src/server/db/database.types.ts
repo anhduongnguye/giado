@@ -1,5 +1,3 @@
-import type { ProductCategorySlug } from "@/features/products/product-categories";
-
 export type Json =
   | string
   | number
@@ -16,21 +14,14 @@ export type Database = {
   };
   public: {
     Tables: {
-      consultation_requests: {
-        Row: { phone: string; requested_at: string };
-        ComputedFields: never;
-        Insert: { phone: string; requested_at?: string };
-        Update: { phone?: string; requested_at?: string };
-        Relationships: [];
-      };
       accounts: {
         Row: {
           address: string;
           created_at: string;
-          name: string;
           email: string | null;
           id: string;
           is_active: boolean;
+          name: string;
           password: string;
           phone: string | null;
           username: string;
@@ -39,10 +30,10 @@ export type Database = {
         Insert: {
           address?: string;
           created_at?: string;
-          name?: string;
           email?: string | null;
           id?: string;
           is_active?: boolean;
+          name?: string;
           password: string;
           phone?: string | null;
           username: string;
@@ -50,55 +41,13 @@ export type Database = {
         Update: {
           address?: string;
           created_at?: string;
-          name?: string;
           email?: string | null;
           id?: string;
           is_active?: boolean;
+          name?: string;
           password?: string;
           phone?: string | null;
           username?: string;
-        };
-        Relationships: [];
-      };
-      posts: {
-        Row: {
-          category: string;
-          content: Json;
-          cover_image: string;
-          cover_image_alt: string;
-          created_at: string;
-          excerpt: string;
-          id: string;
-          is_published: boolean;
-          published_at: string;
-          slug: string;
-          title: string;
-        };
-        Insert: {
-          category: string;
-          content: Json;
-          cover_image: string;
-          cover_image_alt: string;
-          created_at?: string;
-          excerpt: string;
-          id?: string;
-          is_published?: boolean;
-          published_at?: string;
-          slug: string;
-          title: string;
-        };
-        Update: {
-          category?: string;
-          content?: Json;
-          cover_image?: string;
-          cover_image_alt?: string;
-          created_at?: string;
-          excerpt?: string;
-          id?: string;
-          is_published?: boolean;
-          published_at?: string;
-          slug?: string;
-          title?: string;
         };
         Relationships: [];
       };
@@ -132,74 +81,83 @@ export type Database = {
           },
         ];
       };
-      orders: {
+      banners: {
         Row: {
-          address: string;
-          code: string;
-          created_at: string;
-          full_name: string;
-          id: string;
-          note: string;
-          phone: string;
-          status: "pending" | "confirmed" | "shipping" | "completed" | "cancelled";
-          total: number;
+          description: string;
+          image: string;
+          is_active: boolean;
+          position: number;
+          pre_title: string;
+          revision: string;
+          title: string;
         };
         ComputedFields: never;
         Insert: {
-          address: string;
-          code?: string;
-          created_at?: string;
-          full_name: string;
-          id?: string;
-          note?: string;
-          phone: string;
-          status?: "pending" | "confirmed" | "shipping" | "completed" | "cancelled";
-          total: number;
+          description?: string;
+          image: string;
+          is_active?: boolean;
+          position: number;
+          pre_title?: string;
+          revision?: string;
+          title: string;
         };
         Update: {
-          address?: string;
-          code?: string;
-          created_at?: string;
-          full_name?: string;
-          id?: string;
-          note?: string;
-          phone?: string;
-          status?: "pending" | "confirmed" | "shipping" | "completed" | "cancelled";
-          total?: number;
+          description?: string;
+          image?: string;
+          is_active?: boolean;
+          position?: number;
+          pre_title?: string;
+          revision?: string;
+          title?: string;
         };
         Relationships: [];
       };
       order_items: {
         Row: {
+          cost_price: number | null;
           id: string;
-          line_total: number;
+          line_total: number | null;
+          options: NonNullable<Json>;
           order_id: string;
           product_id: string | null;
           product_name: string;
           product_slug: string;
           quantity: number;
+          sku: string | null;
+          stock_deducted: boolean;
           unit_price: number;
+          variant_id: string | null;
         };
         ComputedFields: never;
         Insert: {
+          cost_price?: number | null;
           id?: string;
           line_total?: never;
+          options?: NonNullable<Json>;
           order_id: string;
           product_id?: string | null;
           product_name: string;
           product_slug: string;
           quantity: number;
+          sku?: string | null;
+          stock_deducted?: boolean;
           unit_price: number;
+          variant_id?: string | null;
         };
         Update: {
+          cost_price?: number | null;
           id?: string;
           line_total?: never;
+          options?: NonNullable<Json>;
           order_id?: string;
           product_id?: string | null;
           product_name?: string;
           product_slug?: string;
           quantity?: number;
+          sku?: string | null;
+          stock_deducted?: boolean;
           unit_price?: number;
+          variant_id?: string | null;
         };
         Relationships: [
           {
@@ -218,9 +176,243 @@ export type Database = {
           },
         ];
       };
+      orders: {
+        Row: {
+          address: string;
+          code: string;
+          created_at: string;
+          full_name: string;
+          id: string;
+          note: string;
+          phone: string;
+          status: string;
+          total: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          address: string;
+          code?: string;
+          created_at?: string;
+          full_name: string;
+          id: string;
+          note?: string;
+          phone: string;
+          status?: string;
+          total: number;
+        };
+        Update: {
+          address?: string;
+          code?: string;
+          created_at?: string;
+          full_name?: string;
+          id?: string;
+          note?: string;
+          phone?: string;
+          status?: string;
+          total?: number;
+        };
+        Relationships: [];
+      };
+      posts: {
+        Row: {
+          category: string;
+          content: NonNullable<Json>;
+          created_at: string;
+          id: string;
+          is_active: boolean;
+          slug: string;
+          thumbnail: string | null;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          category: string;
+          content: NonNullable<Json>;
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          slug: string;
+          thumbnail?: string | null;
+          title: string;
+        };
+        Update: {
+          category?: string;
+          content?: NonNullable<Json>;
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          slug?: string;
+          thumbnail?: string | null;
+          title?: string;
+        };
+        Relationships: [];
+      };
+      product_categories: {
+        Row: {
+          created_at: string;
+          description: string;
+          is_active: boolean;
+          name: string;
+          priority: number;
+          slug: string;
+          thumbnail: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          description?: string;
+          is_active?: boolean;
+          name: string;
+          priority?: number;
+          slug: string;
+          thumbnail?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          description?: string;
+          is_active?: boolean;
+          name?: string;
+          priority?: number;
+          slug?: string;
+          thumbnail?: string | null;
+        };
+        Relationships: [];
+      };
+      product_images: {
+        Row: {
+          alt: string;
+          id: string;
+          image: string;
+          priority: number;
+          product_id: string;
+          variant_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          alt?: string;
+          id?: string;
+          image: string;
+          priority: number;
+          product_id: string;
+          variant_id?: string | null;
+        };
+        Update: {
+          alt?: string;
+          id?: string;
+          image?: string;
+          priority?: number;
+          product_id?: string;
+          variant_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "product_images_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "product_images_product_id_variant_id_fkey";
+            columns: ["product_id", "variant_id"];
+            isOneToOne: false;
+            referencedRelation: "product_variants";
+            referencedColumns: ["product_id", "id"];
+          },
+        ];
+      };
+      product_options: {
+        Row: {
+          id: string;
+          name: string;
+          priority: number;
+          product_id: string;
+          values: NonNullable<Json>;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: string;
+          name: string;
+          priority: number;
+          product_id: string;
+          values: NonNullable<Json>;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          priority?: number;
+          product_id?: string;
+          values?: NonNullable<Json>;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "product_options_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      product_variants: {
+        Row: {
+          compare_at_price: number | null;
+          cost_price: number | null;
+          created_at: string;
+          id: string;
+          image: string | null;
+          is_active: boolean;
+          options: NonNullable<Json>;
+          price: number;
+          product_id: string;
+          sku: string;
+          stock: number | null;
+          weight: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          compare_at_price?: number | null;
+          cost_price?: number | null;
+          created_at?: string;
+          id?: string;
+          image?: string | null;
+          is_active?: boolean;
+          options?: NonNullable<Json>;
+          price: number;
+          product_id: string;
+          sku: string;
+          stock?: number | null;
+          weight?: number | null;
+        };
+        Update: {
+          compare_at_price?: number | null;
+          cost_price?: number | null;
+          created_at?: string;
+          id?: string;
+          image?: string | null;
+          is_active?: boolean;
+          options?: NonNullable<Json>;
+          price?: number;
+          product_id?: string;
+          sku?: string;
+          stock?: number | null;
+          weight?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "product_variants_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       products: {
         Row: {
-          category: ProductCategorySlug;
+          brand: string;
+          category: string;
+          content: Json | null;
           created_at: string;
           description: string;
           features: string[];
@@ -228,14 +420,22 @@ export type Database = {
           image: string | null;
           image_alt: string;
           is_active: boolean;
+          is_featured: boolean;
           name: string;
           price: number | null;
+          priority: number;
           slug: string;
+          specifications: NonNullable<Json>;
           summary: string;
+          thumbnail: string | null;
+          updated_at: string;
+          warranty: number;
         };
         ComputedFields: never;
         Insert: {
-          category?: ProductCategorySlug;
+          brand?: string;
+          category?: string;
+          content?: Json | null;
           created_at?: string;
           description?: string;
           features?: string[];
@@ -243,13 +443,21 @@ export type Database = {
           image?: string | null;
           image_alt?: string;
           is_active?: boolean;
+          is_featured?: boolean;
           name: string;
           price?: number | null;
+          priority?: number;
           slug: string;
+          specifications?: NonNullable<Json>;
           summary?: string;
+          thumbnail?: never;
+          updated_at?: string;
+          warranty?: number;
         };
         Update: {
-          category?: ProductCategorySlug;
+          brand?: string;
+          category?: string;
+          content?: Json | null;
           created_at?: string;
           description?: string;
           features?: string[];
@@ -257,10 +465,16 @@ export type Database = {
           image?: string | null;
           image_alt?: string;
           is_active?: boolean;
+          is_featured?: boolean;
           name?: string;
           price?: number | null;
+          priority?: number;
           slug?: string;
+          specifications?: NonNullable<Json>;
           summary?: string;
+          thumbnail?: never;
+          updated_at?: string;
+          warranty?: number;
         };
         Relationships: [
           {
@@ -272,30 +486,43 @@ export type Database = {
           },
         ];
       };
-      product_categories: {
+      profiles: {
         Row: {
+          address: string | null;
           created_at: string;
-          description: string;
-          is_active: boolean;
-          name: string;
-          priority: number;
-          slug: string;
+          email: string | null;
+          facebook: string | null;
+          id: number;
+          instagram: string | null;
+          phone: string | null;
+          twitter: string | null;
+          youtube: string | null;
+          zalo: string | null;
         };
+        ComputedFields: never;
         Insert: {
+          address?: string | null;
           created_at?: string;
-          description?: string;
-          is_active?: boolean;
-          name: string;
-          priority?: number;
-          slug: string;
+          email?: string | null;
+          facebook?: string | null;
+          id?: number;
+          instagram?: string | null;
+          phone?: string | null;
+          twitter?: string | null;
+          youtube?: string | null;
+          zalo?: string | null;
         };
         Update: {
+          address?: string | null;
           created_at?: string;
-          description?: string;
-          is_active?: boolean;
-          name?: string;
-          priority?: number;
-          slug?: string;
+          email?: string | null;
+          facebook?: string | null;
+          id?: number;
+          instagram?: string | null;
+          phone?: string | null;
+          twitter?: string | null;
+          youtube?: string | null;
+          zalo?: string | null;
         };
         Relationships: [];
       };
@@ -323,6 +550,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      catalog_sales: { Args: Record<PropertyKey, never>; Returns: Json };
       place_order: {
         Args: {
           customer_note: string;
@@ -339,6 +567,7 @@ export type Database = {
           total: number;
         }[];
       };
+      save_product_catalog: { Args: { payload: Json }; Returns: string };
     };
     Enums: {
       [_ in never]: never;

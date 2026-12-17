@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
-import { buttonVariants } from "@/components/ui/button";
-import { ProductForm } from "@/features/admin-products/components/product-form";
-import { AdminPageHeader } from "@/features/admin-shell/components/admin-page-header";
+import { Workspace } from "@/components/admin/workspace";
+import { ProductForm } from "@/features/admin-products/components/catalog-form";
 import { getAdminProductCategories } from "@/server/admin/admin-product-categories.service";
 import { getAdminProductById } from "@/server/admin/admin-products.service";
 
@@ -27,20 +25,13 @@ export default function AdminEditProductPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-6">
-      <Link
-        href="/admin/san-pham"
-        className={buttonVariants({ variant: "link", size: "sm" })}
-      >
-        Về danh sách sản phẩm
-      </Link>
-      <AdminPageHeader
-        title="Chỉnh sửa sản phẩm"
-        description="Cập nhật thông tin, giá bán, ảnh, danh mục và trạng thái hiển thị."
-      />
-      <Suspense fallback={<p role="status">Đang tải sản phẩm…</p>}>
+    <Workspace
+      title="Chỉnh sửa sản phẩm"
+      back={{ href: "/admin/san-pham", label: "Sản phẩm" }}
+    >
+      <Suspense fallback={<p role="status">Đang tải biểu mẫu…</p>}>
         <EditProduct params={params} />
       </Suspense>
-    </div>
+    </Workspace>
   );
 }

@@ -1,344 +1,284 @@
 "use client";
 
+import {
+  IconCalendar,
+  IconDeviceFloppy,
+  IconEye,
+  IconEyeOff,
+  IconLock,
+  IconUser,
+} from "@tabler/icons-react";
 import { useActionState, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import type {
-  AccountPasswordFormState,
-  AccountProfileFormState,
-  AdminAccountProfile,
-} from "@/features/admin-account/account.types";
+import { adminDate, FieldError, Notice } from "@/components/admin/workspace";
+import type { AdminAccountProfile } from "@/features/admin-account/account.types";
 import { changeAccountPasswordAction } from "@/features/admin-account/account-password.action";
 import { updateAccountProfileAction } from "@/features/admin-account/account-profile.action";
 
-const profileInitialState: AccountProfileFormState = {};
-const passwordInitialState: AccountPasswordFormState = {};
+const fields = [
+  {
+    key: "name",
+    label: "Họ và tên",
+    type: "text",
+    auto: "name",
+    limit: 100,
+    placeholder: "Họ và tên của bạn",
+  },
+  {
+    key: "email",
+    label: "Email",
+    type: "email",
+    auto: "email",
+    limit: 254,
+    placeholder: "ten@congty.vn",
+  },
+  {
+    key: "phone",
+    label: "Số điện thoại",
+    type: "tel",
+    auto: "tel",
+    limit: 16,
+    placeholder: "0901234567",
+  },
+  {
+    key: "address",
+    label: "Địa chỉ",
+    type: "text",
+    auto: "street-address",
+    limit: 300,
+    placeholder: "Số nhà, đường, phường/xã, tỉnh/thành phố",
+  },
+] as const;
 
-type ActivePanel = "profile" | "password" | null;
+function PasswordField({
+  name,
+  label,
+  error,
+}: {
+  name: string;
+  label: string;
+  error?: string;
+}) {
+  const [reveal, setReveal] = useState(false);
+  const current = name === "currentPassword";
+  const Eye = reveal ? IconEyeOff : IconEye;
+  return (
+    <div>
+      <label className="form-label" htmlFor={name}>
+        {label}
+      </label>
+      <div className="password-control">
+        <input
+          id={name}
+          name={name}
+          autoComplete={current ? "current-password" : "new-password"}
+          className="form-control"
+          type={reveal ? "text" : "password"}
+          minLength={current ? undefined : 12}
+          maxLength={128}
+          required
+          aria-invalid={!!error}
+          aria-describedby={error ? `${name}-error` : undefined}
+        />
+        <button
+          type="button"
+          aria-label={`${reveal ? "Ẩn" : "Hiện"} ${label.toLowerCase()}`}
+          onClick={() => setReveal(!reveal)}
+        >
+          <Eye size={18} />
+        </button>
+      </div>
+      <FieldError id={name} error={error} />
+    </div>
+  );
+}
 
 export function AccountManagementForms({
   account,
 }: {
   account: AdminAccountProfile;
 }) {
-  const [activePanel, setActivePanel] = useState<ActivePanel>(null);
-  const [profileState, profileAction, profilePending] = useActionState(
-    updateAccountProfileAction,
-    profileInitialState,
-  );
-  const [passwordState, passwordAction, passwordPending] = useActionState(
+  const [password, setPassword] = useState(false);
+  const [version, setVersion] = useState(0);
+  const [security, change, changing] = useActionState(
     changeAccountPasswordAction,
-    passwordInitialState,
+    {},
   );
-
+  const initials = account.name
+    .trim()
+    .split(/\s+/)
+    .filter((_, i, parts) => i === 0 || i === parts.length - 1)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap gap-3">
-        <Button
-          aria-controls="account-profile-form"
-          aria-expanded={activePanel === "profile"}
-          className="min-w-0"
-          onClick={() =>
-            setActivePanel(activePanel === "profile" ? null : "profile")
-          }
-          size="lg"
-          type="button"
-          variant={activePanel === "profile" ? "outline" : "default"}
-        >
-          {activePanel === "profile" ? "Đóng chỉnh sửa" : "Chỉnh sửa thông tin"}
-        </Button>
-        <Button
-          aria-controls="account-password-form"
-          aria-expanded={activePanel === "password"}
-          className="min-w-0"
-          onClick={() =>
-            setActivePanel(activePanel === "password" ? null : "password")
-          }
-          size="lg"
-          type="button"
-          variant={activePanel === "password" ? "outline" : "default"}
-        >
-          {activePanel === "password" ? "Đóng đổi mật khẩu" : "Đổi mật khẩu"}
-        </Button>
+    <div className="account-grid">
+      <aside className="card identity">
+        <div className="card-body">
+          <span className="avatar" aria-hidden="true">
+            {initials}
+          </span>
+          <div>
+            <h2>{account.name}</h2>
+            <p className="muted">@{account.username}</p>
+          </div>
+        </div>
+        <div className="account-nav">
+          <button
+            className="btn"
+            type="button"
+            disabled={changing}
+            aria-pressed={!password}
+            onClick={() => setPassword(false)}
+          >
+            <IconUser size={18} />
+            Hồ sơ
+          </button>
+          <button
+            className="btn"
+            type="button"
+            aria-pressed={password}
+            onClick={() => setPassword(true)}
+          >
+            <IconLock size={18} />
+            Mật khẩu
+          </button>
+        </div>
+        <div className="card-footer" style={{ justifyContent: "center" }}>
+          <span className="muted inline-icon">
+            <IconCalendar size={16} />
+            Ngày tạo {adminDate(account.createdAt)}
+          </span>
+        </div>
+      </aside>
+      <div hidden={password}>
+        <ProfileForm
+          key={version}
+          account={account}
+          reset={() => setVersion((n) => n + 1)}
+        />
       </div>
-
-      {activePanel === "profile" && (
-        <Card
-          aria-labelledby="profile-form-title"
-          className="gap-5 p-6"
-          id="account-profile-form"
-        >
-          <header className="mb-5 space-y-1">
-            <h2 className="text-lg font-semibold" id="profile-form-title">
-              Chỉnh sửa thông tin tài khoản
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              Tên tài khoản đăng nhập không thể thay đổi tại đây.
-            </p>
-          </header>
-          <form action={profileAction} className="space-y-5" noValidate>
-            {profileState.message && (
-              <p
-                className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
-                role="alert"
-              >
-                {profileState.message}
-              </p>
-            )}
-            {profileState.success && (
-              <p
-                className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
-                role="status"
-              >
-                {profileState.success}
-              </p>
-            )}
-
-            <div className="space-y-2">
-              <Label htmlFor="name">Họ và tên</Label>
-              <Input
-                autoComplete="name"
-                id="name"
-                name="name"
-                type="text"
-                maxLength={100}
-                defaultValue={profileState.values?.name ?? account.name}
-                aria-invalid={profileState.fieldErrors?.name ? true : undefined}
-                aria-describedby={
-                  profileState.fieldErrors?.name ? "name-error" : undefined
-                }
-                required
-              />
-              {profileState.fieldErrors?.name && (
-                <p className="text-sm text-destructive" id="name-error">
-                  {profileState.fieldErrors.name}
-                </p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="phone">Số điện thoại</Label>
-              <Input
-                autoComplete="tel"
-                id="phone"
-                name="phone"
-                type="tel"
-                inputMode="tel"
-                maxLength={16}
-                placeholder="0901234567"
-                defaultValue={profileState.values?.phone ?? account.phone ?? ""}
-                aria-invalid={
-                  profileState.fieldErrors?.phone ? true : undefined
-                }
-                aria-describedby={
-                  profileState.fieldErrors?.phone ? "phone-error" : undefined
-                }
-              />
-              {profileState.fieldErrors?.phone && (
-                <p className="text-sm text-destructive" id="phone-error">
-                  {profileState.fieldErrors.phone}
-                </p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                autoComplete="email"
-                id="email"
-                name="email"
-                type="email"
-                maxLength={254}
-                placeholder="ten@congty.vn"
-                defaultValue={profileState.values?.email ?? account.email ?? ""}
-                aria-invalid={
-                  profileState.fieldErrors?.email ? true : undefined
-                }
-                aria-describedby={
-                  profileState.fieldErrors?.email ? "email-error" : undefined
-                }
-              />
-              {profileState.fieldErrors?.email && (
-                <p className="text-sm text-destructive" id="email-error">
-                  {profileState.fieldErrors.email}
-                </p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="address">Địa chỉ</Label>
-              <Textarea
-                autoComplete="street-address"
-                id="address"
-                name="address"
-                rows={3}
-                maxLength={300}
-                placeholder="Số nhà, đường, phường/xã, tỉnh/thành phố"
-                defaultValue={profileState.values?.address ?? account.address}
-                aria-invalid={
-                  profileState.fieldErrors?.address ? true : undefined
-                }
-                aria-describedby={
-                  profileState.fieldErrors?.address
-                    ? "address-error"
-                    : undefined
-                }
-              />
-              {profileState.fieldErrors?.address && (
-                <p className="text-sm text-destructive" id="address-error">
-                  {profileState.fieldErrors.address}
-                </p>
-              )}
-            </div>
-
-            <div className="flex flex-wrap gap-3">
-              <Button disabled={profilePending} size="lg" type="submit">
-                {profilePending ? "Đang lưu…" : "Lưu thay đổi"}
-              </Button>
-              <Button
-                onClick={() => setActivePanel(null)}
-                size="lg"
-                type="button"
-                variant="outline"
-              >
-                Hủy
-              </Button>
-            </div>
-          </form>
-        </Card>
-      )}
-
-      {activePanel === "password" && (
-        <Card
-          aria-labelledby="password-form-title"
-          className="gap-5 p-6"
-          id="account-password-form"
-        >
-          <header className="mb-5 space-y-1">
-            <h2 className="text-lg font-semibold" id="password-form-title">
-              Đổi mật khẩu
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              Sau khi đổi, bạn sẽ đăng xuất và cần đăng nhập lại bằng mật khẩu
-              mới.
-            </p>
-          </header>
-          <form action={passwordAction} className="space-y-5" noValidate>
-            {passwordState.message && (
-              <p
-                className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
-                role="alert"
-              >
-                {passwordState.message}
-              </p>
-            )}
-
-            <div className="space-y-2">
-              <Label htmlFor="currentPassword">Mật khẩu cũ</Label>
-              <Input
-                autoComplete="current-password"
-                id="currentPassword"
-                name="currentPassword"
-                type="password"
-                maxLength={128}
-                aria-invalid={
-                  passwordState.fieldErrors?.currentPassword ? true : undefined
-                }
-                aria-describedby={
-                  passwordState.fieldErrors?.currentPassword
-                    ? "current-password-error"
-                    : undefined
-                }
-                required
-              />
-              {passwordState.fieldErrors?.currentPassword && (
-                <p
-                  className="text-sm text-destructive"
-                  id="current-password-error"
-                >
-                  {passwordState.fieldErrors.currentPassword}
-                </p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="newPassword">Mật khẩu mới</Label>
-              <Input
-                autoComplete="new-password"
-                id="newPassword"
+      {password && (
+        <form action={change} className="card" noValidate>
+          <div className="card-header">
+            <h2 className="card-title">Đổi mật khẩu</h2>
+          </div>
+          <fieldset disabled={changing} className="card-body stack">
+            <Notice error={security.message} />
+            <PasswordField
+              name="currentPassword"
+              label="Mật khẩu hiện tại"
+              error={security.fieldErrors?.currentPassword}
+            />
+            <div className="pair">
+              <PasswordField
                 name="newPassword"
-                type="password"
-                minLength={12}
-                maxLength={128}
-                aria-invalid={
-                  passwordState.fieldErrors?.newPassword ? true : undefined
-                }
-                aria-describedby={
-                  passwordState.fieldErrors?.newPassword
-                    ? "new-password-error"
-                    : undefined
-                }
-                required
+                label="Mật khẩu mới"
+                error={security.fieldErrors?.newPassword}
               />
-              {passwordState.fieldErrors?.newPassword ? (
-                <p className="text-sm text-destructive" id="new-password-error">
-                  {passwordState.fieldErrors.newPassword}
-                </p>
-              ) : (
-                <p className="text-xs text-muted-foreground">
-                  Dùng ít nhất 12 ký tự.
-                </p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="confirmPassword">Xác nhận mật khẩu mới</Label>
-              <Input
-                autoComplete="new-password"
-                id="confirmPassword"
+              <PasswordField
                 name="confirmPassword"
-                type="password"
-                minLength={12}
-                maxLength={128}
-                aria-invalid={
-                  passwordState.fieldErrors?.confirmPassword ? true : undefined
-                }
-                aria-describedby={
-                  passwordState.fieldErrors?.confirmPassword
-                    ? "confirm-password-error"
-                    : undefined
-                }
-                required
+                label="Xác nhận mật khẩu mới"
+                error={security.fieldErrors?.confirmPassword}
               />
-              {passwordState.fieldErrors?.confirmPassword && (
-                <p
-                  className="text-sm text-destructive"
-                  id="confirm-password-error"
-                >
-                  {passwordState.fieldErrors.confirmPassword}
-                </p>
-              )}
             </div>
-
-            <div className="flex flex-wrap gap-3">
-              <Button disabled={passwordPending} size="lg" type="submit">
-                {passwordPending ? "Đang đổi…" : "Đổi mật khẩu"}
-              </Button>
-              <Button
-                onClick={() => setActivePanel(null)}
-                size="lg"
-                type="button"
-                variant="outline"
-              >
-                Hủy
-              </Button>
-            </div>
-          </form>
-        </Card>
+            <p className="form-hint">
+              Dùng từ 12 đến 128 ký tự. Sau khi đổi mật khẩu, bạn sẽ cần đăng
+              nhập lại.
+            </p>
+          </fieldset>
+          <div className="card-footer">
+            <button
+              type="button"
+              className="btn"
+              disabled={changing}
+              onClick={() => setPassword(false)}
+            >
+              Hủy
+            </button>
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={changing}
+            >
+              <IconLock size={18} />
+              {changing ? "Đang đổi…" : "Đổi mật khẩu"}
+            </button>
+          </div>
+        </form>
       )}
     </div>
+  );
+}
+
+function ProfileForm({
+  account,
+  reset,
+}: {
+  account: AdminAccountProfile;
+  reset: () => void;
+}) {
+  const [profile, save, saving] = useActionState(
+    updateAccountProfileAction,
+    {},
+  );
+  return (
+    <form className="card" action={save} noValidate>
+      <div className="card-header">
+        <h2 className="card-title">Thông tin cá nhân</h2>
+      </div>
+      <fieldset disabled={saving} className="card-body stack">
+        <Notice error={profile.message} message={profile.success} />
+        <div className="pair">
+          {fields.map(({ key, label, type, auto, limit, placeholder }) => {
+            const error = profile.fieldErrors?.[key];
+            const attrs = {
+              id: key,
+              name: key,
+              autoComplete: auto,
+              defaultValue: profile.values?.[key] ?? account[key] ?? "",
+              className: "form-control",
+              maxLength: limit,
+              placeholder,
+              "aria-invalid": !!error,
+              "aria-describedby": error ? `${key}-error` : undefined,
+            };
+            return (
+              <div
+                key={key}
+                style={
+                  key === "address" || key === "name"
+                    ? { gridColumn: "1/-1" }
+                    : undefined
+                }
+              >
+                <label
+                  htmlFor={key}
+                  className={
+                    key === "name" ? "form-label required" : "form-label"
+                  }
+                >
+                  {label}
+                </label>
+                {key === "address" ? (
+                  <textarea {...attrs} rows={3} />
+                ) : (
+                  <input {...attrs} type={type} required={key === "name"} />
+                )}
+                <FieldError id={key} error={error} />
+              </div>
+            );
+          })}
+        </div>
+      </fieldset>
+      <div className="card-footer">
+        <button className="btn" type="button" disabled={saving} onClick={reset}>
+          Đặt lại
+        </button>
+        <button className="btn btn-primary" disabled={saving} type="submit">
+          <IconDeviceFloppy size={18} />
+          {saving ? "Đang lưu…" : "Lưu thay đổi"}
+        </button>
+      </div>
+    </form>
   );
 }

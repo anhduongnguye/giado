@@ -15,11 +15,3 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
-
-## Admin UI design system
-
-- Use the shadcn/ui Dashboard 01 design system for every route under `/admin`, including new routes.
-- Reuse components from `src/components/ui/` and shared Admin components from `src/features/admin-shell/components/`; do not recreate buttons, cards, tables, form controls, dialogs, or navigation styles.
-- Keep the Admin theme, typography, spacing, borders, and responsive sidebar consistent with Dashboard 01. Use the existing neutral CSS variables and design tokens; do not introduce a separate theme.
-- Keep shadcn theme styling scoped to `.admin-design-system`. Do not apply Admin-specific global styles or tokens to the public storefront.
-- Preserve existing route behavior, Supabase access, server actions, and Cloudflare configuration while changing presentation.

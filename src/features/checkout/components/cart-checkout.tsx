@@ -10,6 +10,7 @@ import {
   type OrderConfirmation,
   type OrderResponse,
 } from "@/features/checkout/order.types";
+import { cartKey, variantLabel } from "@/features/products/catalog";
 import { formatPrice } from "@/features/products/format-price";
 import type { Product } from "@/features/products/product.types";
 
@@ -50,8 +51,9 @@ export function CartCheckout() {
   const [order, setOrder] = useState<OrderConfirmation | null>(null);
   const requestId = useRef<string | null>(null);
   const handledBuyNowSlug = useRef<string | null>(null);
-  const itemSlugs = items
-    .map((item) => item.productSlug)
+  const itemSlugs = Array.from(
+    new Set(items.map((item) => item.itemKey.split(":")[0])),
+  )
     .sort()
     .join(",");
 
@@ -109,17 +111,38 @@ export function CartCheckout() {
     };
   }, [hydrated, itemSlugs, refreshProducts]);
 
-  const productBySlug = useMemo(
-    () => new Map(products.map((product) => [product.slug, product])),
-    [products],
-  );
+  const productByKey = useMemo(() => {
+    const map = new Map<
+      string,
+      Product & { stock: number | null; variantId: string; label: string }
+    >();
+    for (const product of products) {
+      for (const variant of product.variants) {
+        const line = {
+          ...product,
+          price: variant.price,
+          image: variant.image ?? product.image,
+          stock: variant.stock,
+          variantId: variant.id,
+          label: variantLabel(variant.options),
+        };
+        map.set(cartKey(product.slug, variant.id), line);
+        if (!line.label) map.set(product.slug, line);
+      }
+    }
+    return map;
+  }, [products]);
   const subtotal = items.reduce((sum, item) => {
-    const product = productBySlug.get(item.productSlug);
+    const product = productByKey.get(item.itemKey);
     return product ? sum + product.price * item.quantity : sum;
   }, 0);
   const unavailableItems = items.filter((item) => {
-    const product = productBySlug.get(item.productSlug);
-    return !product || product.price < 1;
+    const product = productByKey.get(item.itemKey);
+    return (
+      !product ||
+      product.price < 1 ||
+      (product.stock !== null && item.quantity > product.stock)
+    );
   });
 
   function changeItemQuantity(productSlug: string, quantity: number) {
@@ -150,9 +173,10 @@ export function CartCheckout() {
         body: JSON.stringify({
           requestId: requestId.current,
           items: items.map((item) => ({
-            slug: item.productSlug,
+            slug: item.itemKey.split(":")[0],
+            variantId: productByKey.get(item.itemKey)?.variantId,
             quantity: item.quantity,
-            expectedUnitPrice: productBySlug.get(item.productSlug)?.price,
+            expectedUnitPrice: productByKey.get(item.itemKey)?.price,
           })),
           fullName: fields.get("fullName"),
           phone: fields.get("phone"),
@@ -173,10 +197,7 @@ export function CartCheckout() {
           ? result.message
           : "Chưa thể đặt hàng. Vui lòng thử lại.",
       );
-      if (
-        "message" in result &&
-        result.message.toLowerCase().includes("giá sản phẩm đã thay đổi")
-      ) {
+      if (response.status === 409 || response.status === 404) {
         setRefreshProducts((value) => value + 1);
       }
     } catch {
@@ -226,10 +247,11 @@ export function CartCheckout() {
           {order.items.map((item) => (
             <li
               className="flex items-start justify-between gap-4 text-sm"
-              key={item.productSlug}
+              key={item.variantId ?? item.productSlug}
             >
               <span>
-                {item.productName} × {item.quantity}
+                {item.productName} {variantLabel(item.options)} ×{" "}
+                {item.quantity}
               </span>
               <span className="shrink-0 font-medium">
                 {formatPrice(item.lineTotal)}
@@ -316,11 +338,11 @@ export function CartCheckout() {
 
         <ul className="divide-y divide-stone-100">
           {items.map((item) => {
-            const product = productBySlug.get(item.productSlug);
+            const product = productByKey.get(item.itemKey);
             return (
               <li
                 className="flex gap-4 py-5 first:pt-1 last:pb-1"
-                key={item.productSlug}
+                key={item.itemKey}
               >
                 {product?.image ? (
                   <Image
@@ -328,6 +350,7 @@ export function CartCheckout() {
                     className="size-20 shrink-0 rounded-xl bg-stone-100 object-cover sm:size-24"
                     height={96}
                     src={product.image}
+                    unoptimized={product.image.startsWith("https://")}
                     width={96}
                   />
                 ) : (
@@ -341,17 +364,29 @@ export function CartCheckout() {
                     <div>
                       <Link
                         className="font-semibold text-[#29372f] hover:underline"
-                        href={`/san-pham/${item.productSlug}`}
+                        href={`/san-pham/${item.itemKey.split(":")[0]}`}
                       >
-                        {product?.name ?? item.productSlug}
+                        {product?.name ?? item.itemKey.split(":")[0]}
                       </Link>
+                      {product?.label && (
+                        <p className="mt-1 text-sm font-medium">
+                          {product.label}
+                        </p>
+                      )}
+                      {product &&
+                        product.stock !== null &&
+                        item.quantity > product.stock && (
+                          <p className="text-sm text-red-700">
+                            Chỉ còn {product.stock} sản phẩm.
+                          </p>
+                        )}
                       {product ? (
                         <p className="mt-1 text-sm text-stone-600">
                           {formatPrice(product.price)} / sản phẩm
                         </p>
                       ) : (
                         <p className="mt-1 text-sm text-red-700">
-                          Sản phẩm không còn mở bán.
+                          Hãy chọn lại phân loại hoặc xóa sản phẩm này.
                         </p>
                       )}
                     </div>
@@ -359,7 +394,7 @@ export function CartCheckout() {
                       aria-label={`Xóa ${product?.name ?? "sản phẩm"} khỏi giỏ hàng`}
                       className="shrink-0 text-sm font-medium text-stone-500 underline hover:text-red-700"
                       disabled={isSubmitting}
-                      onClick={() => deleteItem(item.productSlug)}
+                      onClick={() => deleteItem(item.itemKey)}
                       type="button"
                     >
                       Xóa
@@ -372,10 +407,7 @@ export function CartCheckout() {
                         className="size-10 text-lg text-[#29372f] disabled:opacity-40"
                         disabled={isSubmitting || item.quantity <= 1}
                         onClick={() =>
-                          changeItemQuantity(
-                            item.productSlug,
-                            item.quantity - 1,
-                          )
+                          changeItemQuantity(item.itemKey, item.quantity - 1)
                         }
                         type="button"
                       >
@@ -392,13 +424,14 @@ export function CartCheckout() {
                         className="size-10 text-lg text-[#29372f] disabled:opacity-40"
                         disabled={
                           isSubmitting ||
-                          item.quantity >= MAX_CART_ITEM_QUANTITY
+                          item.quantity >=
+                            Math.min(
+                              MAX_CART_ITEM_QUANTITY,
+                              product?.stock ?? 99,
+                            )
                         }
                         onClick={() =>
-                          changeItemQuantity(
-                            item.productSlug,
-                            item.quantity + 1,
-                          )
+                          changeItemQuantity(item.itemKey, item.quantity + 1)
                         }
                         type="button"
                       >

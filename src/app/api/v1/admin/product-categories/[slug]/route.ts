@@ -1,11 +1,12 @@
 import { revalidatePath } from "next/cache";
 import type { ProductCategoryUpdateInput } from "@/features/products/product.types";
+import { slugifyProductCategory } from "@/features/products/product-categories";
+import { isSameOriginAdminRequest } from "@/server/admin/admin.auth";
 import {
   getAdminProductCategoryBySlug,
   setAdminProductCategoryActive,
   updateAdminProductCategory,
 } from "@/server/admin/admin-product-categories.service";
-import { isSameOriginAdminRequest } from "@/server/admin/admin.auth";
 import { authorizedAdminResponse } from "../../authorize";
 
 const headers = { "Cache-Control": "private, no-store" };
@@ -17,7 +18,7 @@ function invalid(message: string) {
 }
 
 function revalidateCategoryPages() {
-  revalidatePath("/admin/danh-muc");
+  revalidatePath("/admin/danh-muc", "layout");
   revalidatePath("/admin/san-pham");
   revalidatePath("/san-pham");
   revalidatePath("/san-pham/[slug]", "page");
@@ -74,7 +75,7 @@ export async function PATCH(request: Request, { params }: RouteContext) {
   if (input.name !== undefined) {
     if (
       typeof input.name !== "string" ||
-      !input.name.trim() ||
+      !slugifyProductCategory(input.name) ||
       input.name.length > 120
     ) {
       return invalid("Tên danh mục chưa hợp lệ.");

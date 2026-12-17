@@ -1,4 +1,6 @@
+import type { AdminVariant, Catalog } from "./catalog";
 export type ProductCategory = {
+  thumbnail: string | null;
   slug: string;
   name: string;
   description: string;
@@ -7,7 +9,7 @@ export type ProductCategory = {
   createdAt: string;
 };
 
-export type Product = {
+export type Product = Catalog & {
   slug: string;
   name: string;
   category: string;
@@ -19,7 +21,9 @@ export type Product = {
   features: readonly string[];
 };
 
-export type AdminProduct = Product & {
+export type AdminProduct = Omit<Product, "variants"> & {
+  variants: AdminVariant[];
+  updated_at: string;
   id: string;
   isActive: boolean;
   createdAt: string;
@@ -41,6 +45,7 @@ export type NewProductInput = {
 export type ProductUpdateInput = Partial<Omit<NewProductInput, "slug">>;
 
 export type NewProductCategoryInput = {
+  thumbnail?: string | null;
   slug: string;
   name: string;
   description: string;

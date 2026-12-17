@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { FiArrowUpRight } from "react-icons/fi";
 import type { ProductCategory } from "@/features/products/product.types";
-import { CategoryArt } from "./category-art";
+import { CategoryThumbnail } from "./category-thumbnail";
 
 export function ProductCategoryGrid({
   categories,
@@ -16,9 +16,10 @@ export function ProductCategoryGrid({
             className="group block h-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#970000]"
             href={`/san-pham?danh-muc=${category.slug}`}
           >
-            <div className="bg-linear-to-b from-[#fffbf4] to-[#faeddc] py-3 sm:py-6">
-              <CategoryArt slug={category.slug} />
-            </div>
+            <CategoryThumbnail
+              category={category}
+              className="aspect-square w-full rounded-xl"
+            />
             <div className="flex items-start justify-between gap-2 pt-3 sm:pt-4">
               <h3 className="text-balance text-sm font-bold leading-snug tracking-tight text-stone-900 transition-colors group-hover:text-[#970000] sm:text-lg">
                 {category.name.replaceAll(" - ", "\u00a0– ")}

@@ -11,6 +11,9 @@ import {
   updateAdminProductCategory,
 } from "@/server/admin/admin-product-categories.service";
 
+import { findCategoryByThumbnail } from "@/server/products/product-categories.repository";
+import { imageStore } from "@/server/storage/images";
+
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function readText(value: FormDataEntryValue | null) {
@@ -18,7 +21,7 @@ function readText(value: FormDataEntryValue | null) {
 }
 
 function refreshCategoryPages() {
-  revalidatePath("/admin/danh-muc");
+  revalidatePath("/admin/danh-muc", "layout");
   revalidatePath("/admin/san-pham");
   revalidatePath("/san-pham");
   revalidatePath("/san-pham/[slug]", "page");
@@ -67,32 +70,84 @@ export async function saveProductCategoryAction(
     isActive: values.isActive,
   };
 
-  if (categorySlug) {
-    if (!slugPattern.test(categorySlug) || categorySlug.length > 120) {
-      return { message: "Đường dẫn danh mục chưa hợp lệ.", values };
-    }
-    const category = await updateAdminProductCategory(categorySlug, input);
-    if (category === undefined) redirect("/admin/dang-nhap");
-    if (!category) return { message: "Không tìm thấy danh mục.", values };
-    refreshCategoryPages();
-    redirect(`/admin/danh-muc/${category.slug}`);
+  if (
+    categorySlug &&
+    (!slugPattern.test(categorySlug) || categorySlug.length > 120)
+  ) {
+    return { message: "Đường dẫn danh mục chưa hợp lệ.", values };
   }
-
+  const file = formData.get("thumbnail");
+  const removing = formData.get("removeThumbnail") === "on";
+  const previous = readText(formData.get("previousThumbnail")) || null;
+  const images = imageStore("product_categories");
   let slug =
-    baseSlug === "them" ? `${baseSlug}-${randomUUID().slice(0, 6)}` : baseSlug;
-  for (let attempt = 0; attempt < 5; attempt += 1) {
-    const result = await createAdminProductCategory({ ...input, slug });
-    if (!result) redirect("/admin/dang-nhap");
-    if (result.ok) {
-      refreshCategoryPages();
-      redirect(`/admin/danh-muc/${slug}`);
+    categorySlug ||
+    (baseSlug === "them" ? `them-${randomUUID().slice(0, 6)}` : baseSlug);
+  const failed = {
+    message: "Chưa thể lưu danh mục. Vui lòng thử lại.",
+    values,
+  };
+  for (let attempt = 0; attempt < 5; attempt++) {
+    let thumbnail: string | null | undefined = removing ? null : undefined;
+    if (file instanceof File) {
+      try {
+        thumbnail = await images.upload(slug, file);
+      } catch {
+        return {
+          message: "Không thể tải ảnh lên. Vui lòng chọn lại ảnh hoặc thử lại.",
+          values,
+        };
+      }
     }
-    if (result.reason !== "slug-taken") {
-      return { message: "Chưa thể lưu danh mục. Vui lòng thử lại.", values };
+    let savedSlug: string | undefined;
+    let duplicate = false;
+    try {
+      if (categorySlug) {
+        savedSlug = (
+          await updateAdminProductCategory(
+            slug,
+            { ...input, thumbnail },
+            thumbnail === undefined ? undefined : previous,
+          )
+        )?.slug;
+      } else {
+        const result = await createAdminProductCategory({
+          ...input,
+          slug,
+          thumbnail,
+        });
+        if (result?.ok) savedSlug = slug;
+        duplicate = !!result && !result.ok && result.reason === "slug-taken";
+      }
+    } catch {
+      // Confirm the database state before cleaning up after a lost response.
+    }
+    if (!savedSlug && !duplicate && thumbnail) {
+      try {
+        savedSlug = (await findCategoryByThumbnail(thumbnail))?.slug;
+      } catch {
+        return failed;
+      }
+    }
+    if (savedSlug) {
+      if (categorySlug && thumbnail !== undefined && previous) {
+        await images.remove(previous);
+      }
+      refreshCategoryPages();
+      redirect(`/admin/danh-muc/${savedSlug}`);
+    }
+    if (thumbnail) await images.remove(thumbnail);
+    if (!duplicate) {
+      return categorySlug
+        ? {
+            message:
+              "Chưa lưu được. Hãy tải lại trang để kiểm tra danh mục và ảnh hiện tại.",
+            values,
+          }
+        : failed;
     }
     const suffix = randomUUID().slice(0, 6);
     slug = `${baseSlug.slice(0, 112).replace(/-+$/g, "")}-${suffix}`;
   }
-
-  return { message: "Chưa thể tạo đường dẫn cho danh mục.", values };
+  return failed;
 }

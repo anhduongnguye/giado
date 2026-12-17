@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ProductPurchaseActions } from "@/features/cart/components/product-cart-actions";
 import { formatPrice } from "@/features/products/format-price";
 import type { Product } from "@/features/products/product.types";
+import { available } from "../catalog";
 
 export function ProductGrid({ products }: { products: readonly Product[] }) {
   if (products.length === 0) {
@@ -25,6 +26,7 @@ export function ProductGrid({ products }: { products: readonly Product[] }) {
                 {product.image ? (
                   <Image
                     src={product.image}
+                    unoptimized={product.image.startsWith("https://")}
                     alt={product.imageAlt}
                     fill
                     sizes="(min-width: 1280px) 390px, (min-width: 640px) 45vw, 90vw"
@@ -37,7 +39,9 @@ export function ProductGrid({ products }: { products: readonly Product[] }) {
                   />
                 )}
                 <span className="absolute left-4 top-4 rounded-sm bg-white/85 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-600 backdrop-blur-sm">
-                  Ảnh minh họa
+                  {product.variants.some(available)
+                    ? product.brand || product.variants.length + " phiên bản"
+                    : "Hết hàng"}
                 </span>
               </div>
             </Link>
@@ -57,7 +61,10 @@ export function ProductGrid({ products }: { products: readonly Product[] }) {
               </Link>
               <div className="mt-auto flex items-center justify-between gap-4 border-t border-stone-100 pt-4">
                 <p className="font-semibold tracking-tight text-[#191919]">
-                  {formatPrice(product.price)}
+                  {product.variants.some((v) => v.price !== product.price)
+                    ? "Từ "
+                    : ""}
+                  {product.price ? formatPrice(product.price) : "Liên hệ"}
                 </p>
                 <Link
                   href={`/san-pham/${product.slug}`}
@@ -66,7 +73,22 @@ export function ProductGrid({ products }: { products: readonly Product[] }) {
                   Xem chi tiết <span aria-hidden="true">→</span>
                 </Link>
               </div>
-              <ProductPurchaseActions compact productSlug={product.slug} />
+              {product.options.length || product.variants.length !== 1 ? (
+                <Link
+                  href={`/san-pham/${product.slug}`}
+                  className="block rounded-md bg-stone-900 py-3 text-center text-sm font-semibold text-white hover:bg-[#b64200]"
+                >
+                  Chọn phân loại
+                </Link>
+              ) : (
+                <ProductPurchaseActions
+                  compact
+                  productSlug={product.slug}
+                  variantId={product.variants[0].id}
+                  stock={product.variants[0].stock}
+                  disabled={!available(product.variants[0])}
+                />
+              )}
             </div>
           </article>
         </li>

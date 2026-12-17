@@ -1,195 +1,160 @@
+import {
+  IconArrowRight,
+  IconCalendar,
+  IconChevronDown,
+  IconClock,
+  IconShoppingCart,
+  IconTruck,
+} from "@tabler/icons-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { SectionCards } from "@/components/section-cards";
-import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { AdminPageHeader } from "@/features/admin-shell/components/admin-page-header";
-import {
-  type OrderStatus,
-  orderStatusLabels,
-} from "@/features/orders/order.types";
+import { adminDate, Workspace } from "@/components/admin/workspace";
+import "@/components/admin/commerce.scss";
 import { formatPrice } from "@/features/products/format-price";
 import { getAdminDashboardOverview } from "@/server/admin/dashboard.service";
+import { orderScopes } from "@/server/admin/order-period";
+import { getPrivilegedSupabaseClient } from "@/server/db/client";
+import { OrderBadge, orderTime } from "./don-hang/order-display";
+import "./overview.scss";
 
 export const metadata: Metadata = { title: "Tổng quan | Quản trị" };
 
-const statusClasses: Record<OrderStatus, string> = {
-  pending: "border-amber-200 bg-amber-50 text-amber-800",
-  confirmed: "border-blue-200 bg-blue-50 text-blue-800",
-  shipping: "border-violet-200 bg-violet-50 text-violet-800",
-  completed: "border-emerald-200 bg-emerald-50 text-emerald-800",
-  cancelled: "border-border bg-muted text-muted-foreground",
-};
+async function Sales() {
+  const { data } = await getPrivilegedSupabaseClient().rpc("catalog_sales");
+  const sales = data as {
+    orders: number;
+    revenue: number;
+    cost: number;
+    margin: number;
+    missing: number;
+  } | null;
+  if (!sales?.orders) return null;
+  return (
+    <details className="card sales-summary">
+      <summary>
+        <span>Kết quả kinh doanh</span>
+        <span className="muted">
+          Từ trước đến nay · {sales.orders} đơn hoàn tất
+        </span>
+        <IconChevronDown size={18} />
+      </summary>
+      <div className="card-body stack">
+        <dl className="facts">
+          <div>
+            <dt>Doanh thu</dt>
+            <dd>{formatPrice(sales.revenue)}</dd>
+          </div>
+          <div>
+            <dt>Giá vốn đã ghi nhận</dt>
+            <dd>{formatPrice(sales.cost)}</dd>
+          </div>
+          <div>
+            <dt>Lãi gộp đã xác định</dt>
+            <dd>{formatPrice(sales.margin)}</dd>
+          </div>
+        </dl>
+        {sales.missing > 0 && (
+          <p className="muted">
+            {sales.missing} dòng hàng thiếu giá nhập được loại khỏi giá vốn và
+            lãi gộp.
+          </p>
+        )}
+      </div>
+    </details>
+  );
+}
 
-async function AdminDashboardContent() {
+const metrics = [
+  { key: "today", Icon: IconShoppingCart },
+  { key: "pending", Icon: IconClock },
+  { key: "shipping", Icon: IconTruck },
+] as const;
+
+async function Overview() {
   const overview = await getAdminDashboardOverview();
   if (!overview) redirect("/admin/dang-nhap");
-
-  const metrics = [
-    {
-      label: "Tổng đơn hàng",
-      value: overview.orderCount,
-      detail: "Tất cả đơn đã tiếp nhận",
-      href: "/admin/don-hang",
-    },
-    {
-      label: "Đơn chờ xử lý",
-      value: overview.pendingOrderCount,
-      detail: "Cần xác nhận với khách",
-      href: "/admin/don-hang",
-    },
-    {
-      label: "Sản phẩm đang bán",
-      value: overview.activeProductCount,
-      detail: `${overview.productCount} sản phẩm trong hệ thống`,
-      href: "/admin/san-pham",
-    },
-    {
-      label: "Danh mục đang hiển thị",
-      value: overview.activeCategoryCount,
-      detail: `${overview.categoryCount} danh mục trong hệ thống`,
-      href: "/admin/danh-muc",
-    },
-  ];
-
+  const { counts, day, recentOrders } = overview;
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-6">
-      <AdminPageHeader
-        title="Tổng quan cửa hàng"
-        description="Theo dõi đơn hàng, sản phẩm và danh mục tại một nơi."
-        actions={
-          <>
-            <Button
-              render={<Link href="/admin/danh-muc/them" />}
-              size="lg"
-              variant="outline"
-            >
-              Thêm danh mục
-            </Button>
-            <Button render={<Link href="/admin/san-pham/them" />} size="lg">
-              Thêm sản phẩm
-            </Button>
-          </>
-        }
-      />
-
-      <SectionCards metrics={metrics} />
-
-      <Card>
-        <CardHeader className="border-b">
-          <CardTitle>Đơn hàng mới</CardTitle>
-          <CardDescription>5 đơn gần đây nhất của cửa hàng.</CardDescription>
-          <CardAction className="row-span-2 row-start-1">
+    <Workspace
+      title="Tổng quan"
+      actions={
+        <span className="muted inline-icon">
+          <IconCalendar size={17} />
+          {adminDate(day)}
+        </span>
+      }
+    >
+      <div className="stack overview">
+        <section className="metrics" aria-label="Tình hình đơn hàng">
+          {metrics.map(({ key, Icon }) => (
             <Link
-              className={buttonVariants({ variant: "ghost", size: "sm" })}
-              href="/admin/don-hang"
+              className="card metric"
+              key={key}
+              href={`/admin/don-hang?loc=${key}`}
             >
-              Xem tất cả đơn hàng
+              <span className="metric-icon">
+                <Icon size={24} stroke={1.7} />
+              </span>
+              <span>
+                {orderScopes[key]}
+                <strong>{counts[key].toLocaleString("vi-VN")}</strong>
+              </span>
+              <IconArrowRight size={17} aria-hidden="true" />
             </Link>
-          </CardAction>
-        </CardHeader>
-        {overview.recentOrders.length === 0 ? (
-          <CardContent className="py-12 text-center text-sm text-muted-foreground">
-            Chưa có đơn hàng. Khi khách đặt hàng, thông tin sẽ xuất hiện ở đây.
-          </CardContent>
-        ) : (
-          <CardContent className="p-0">
-            <Table className="min-w-[700px]">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Đơn hàng</TableHead>
-                  <TableHead>Khách hàng</TableHead>
-                  <TableHead>Tổng tiền</TableHead>
-                  <TableHead>Trạng thái</TableHead>
-                  <TableHead className="text-right">Chi tiết</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {overview.recentOrders.map((order) => (
-                  <TableRow key={order.id}>
-                    <TableCell>
-                      <p className="font-medium">{order.code}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {new Date(order.createdAt).toLocaleString("vi-VN", {
-                          timeZone: "Asia/Ho_Chi_Minh",
-                        })}
-                      </p>
-                    </TableCell>
-                    <TableCell>{order.fullName}</TableCell>
-                    <TableCell className="whitespace-nowrap font-medium">
-                      {formatPrice(order.total)}
-                    </TableCell>
-                    <TableCell>
-                      <Badge
-                        className={statusClasses[order.status]}
-                        variant="outline"
-                      >
-                        {orderStatusLabels[order.status]}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Link
-                        className={buttonVariants({
-                          variant: "link",
-                          size: "sm",
-                        })}
-                        href={`/admin/don-hang/${order.id}`}
-                      >
-                        Mở đơn
-                      </Link>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </CardContent>
-        )}
-      </Card>
-    </div>
+          ))}
+        </section>
+        <section className="card latest">
+          <div className="card-header">
+            <h2 className="card-title">Đơn hàng gần đây</h2>
+            <Link href="/admin/don-hang" className="inline-icon">
+              Xem tất cả <IconArrowRight size={16} />
+            </Link>
+          </div>
+          {!recentOrders.length ? (
+            <p className="empty">Chưa có đơn hàng.</p>
+          ) : (
+            <ul>
+              {recentOrders.map((order) => (
+                <li key={order.id}>
+                  <Link
+                    className="order-preview"
+                    href={`/admin/don-hang/${order.id}`}
+                  >
+                    <span className="order-code">{order.code}</span>
+                    <span className="customer">{order.full_name}</span>
+                    <time className="muted" dateTime={order.created_at}>
+                      {orderTime(order.created_at)} ·{" "}
+                      {adminDate(order.created_at) === adminDate(day)
+                        ? "Hôm nay"
+                        : adminDate(order.created_at)}
+                    </time>
+                    <strong>{formatPrice(order.total)}</strong>
+                    <OrderBadge status={order.status} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        <Suspense fallback={null}>
+          <Sales />
+        </Suspense>
+      </div>
+    </Workspace>
   );
 }
-
-function DashboardLoading() {
+export default function Page() {
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-6" role="status">
-      <span className="sr-only">Đang tải tổng quan cửa hàng…</span>
-      <div className="space-y-2">
-        <Skeleton className="h-8 w-64" />
-        <Skeleton className="h-4 w-80 max-w-full" />
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {["orders", "pending", "products", "categories"].map((item) => (
-          <Skeleton className="h-28 rounded-xl" key={item} />
-        ))}
-      </div>
-      <Skeleton className="h-72 rounded-xl" />
-    </div>
-  );
-}
-
-export default function AdminDashboardPage() {
-  return (
-    <Suspense fallback={<DashboardLoading />}>
-      <AdminDashboardContent />
+    <Suspense
+      fallback={
+        <Workspace title="Tổng quan">
+          <p role="status">Đang tải đơn hàng…</p>
+        </Workspace>
+      }
+    >
+      <Overview />
     </Suspense>
   );
 }

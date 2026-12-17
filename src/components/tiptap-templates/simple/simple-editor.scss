@@ -1,0 +1,31 @@
+.simple-editor-wrapper {
+  width:100%;
+  min-width:0;
+  max-height:70vh;
+  overflow:auto;
+  border:1px solid #d4d4d4;
+  border-radius:12px;
+  background:white;
+  --tt-theme-text:#262626;
+  .tiptap-toolbar[data-variant="fixed"] {
+    position:sticky;
+    top:0;
+    bottom:auto;
+    justify-content:flex-start;
+    border-bottom:1px solid #eee;
+  }
+  .tiptap.ProseMirror.simple-editor {
+    min-height:340px;
+    padding:1.5rem;
+    overflow-wrap:anywhere;
+    outline:none;
+  }
+}
+.simple-editor-search-and-replace {
+  position: fixed;
+  top: calc(var(--tt-toolbar-height) + 0.5rem);
+  right: 0.5rem;
+  z-index: 51;
+  max-height: calc(100dvh - var(--tt-toolbar-height) - 1rem);
+}
+

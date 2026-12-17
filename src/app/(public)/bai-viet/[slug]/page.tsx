@@ -3,8 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { ArticleContent } from "@/features/blog/components/article-content";
 import { LatestBlogPosts } from "@/features/blog/components/latest-blog-posts";
-import type { BlogContentBlock } from "@/features/blog/blog.types";
 import { findPublishedBlogPost } from "@/server/blog/blog-posts.repository";
 
 function formatPublishedDate(value: string) {
@@ -31,43 +31,9 @@ export async function generateMetadata({
       title: post.title,
       description: post.excerpt,
       type: "article",
-      publishedTime: post.publishedAt,
+      publishedTime: post.created_at,
     },
   };
-}
-
-function ArticleContent({ blocks }: { blocks: readonly BlogContentBlock[] }) {
-  return (
-    <div className="mt-9 space-y-6 text-base leading-8 text-stone-700 sm:text-lg">
-      {blocks.map((block, index) => {
-        if (block.type === "heading") {
-          return (
-            <h2
-              key={`${block.type}-${index}`}
-              className="pt-3 text-2xl font-semibold leading-tight tracking-tight text-[#29372f] sm:text-3xl"
-            >
-              {block.text}
-            </h2>
-          );
-        }
-
-        if (block.type === "list") {
-          return (
-            <ul
-              key={`${block.type}-${index}`}
-              className="list-disc space-y-2 pl-6 marker:text-[#738171]"
-            >
-              {block.items.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          );
-        }
-
-        return <p key={`${block.type}-${index}`}>{block.text}</p>;
-      })}
-    </div>
-  );
 }
 
 export default async function BlogPostPage({
@@ -101,28 +67,28 @@ export default async function BlogPostPage({
                 aria-hidden="true"
                 className="size-1 rounded-full bg-stone-300"
               />
-              <time dateTime={post.publishedAt}>
-                {formatPublishedDate(post.publishedAt)}
+              <time dateTime={post.created_at}>
+                {formatPublishedDate(post.created_at)}
               </time>
             </div>
             <h1 className="mt-4 text-3xl font-semibold leading-tight tracking-[-0.035em] text-[#29372f] sm:text-5xl">
               {post.title}
             </h1>
-            <p className="mt-5 text-lg leading-8 text-stone-600">
-              {post.excerpt}
-            </p>
           </header>
-          <div className="relative mt-8 aspect-[16/9] overflow-hidden rounded-[1.5rem] bg-[#eeeae1] sm:mt-10">
-            <Image
-              alt={post.coverImageAlt}
-              className="object-cover"
-              fill
-              priority
-              sizes="(min-width: 1024px) 768px, 92vw"
-              src={post.coverImage}
-            />
-          </div>
-          <ArticleContent blocks={post.content} />
+          {post.thumbnail && (
+            <div className="relative mt-8 aspect-[16/9] overflow-hidden rounded-[1.5rem] bg-[#eeeae1] sm:mt-10">
+              <Image
+                alt={post.title}
+                className="object-cover"
+                fill
+                priority
+                sizes="(min-width: 1024px) 768px, 92vw"
+                src={post.thumbnail}
+                unoptimized={post.thumbnail.startsWith("https://")}
+              />
+            </div>
+          )}
+          <ArticleContent doc={post.content} />
         </article>
         <div className="mx-auto mt-12 max-w-3xl border-t border-stone-200 pt-6">
           <Link

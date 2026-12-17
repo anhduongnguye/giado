@@ -7,6 +7,9 @@ export type OrderStatus =
 
 export type OrderLineSnapshot = {
   productSlug: string;
+  variantId: string | null;
+  sku: string | null;
+  options: Record<string, string>;
   productName: string;
   unitPrice: number;
   quantity: number;

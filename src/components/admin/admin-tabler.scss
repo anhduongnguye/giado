@@ -1,0 +1,297 @@
+@use "sass:meta";
+@use "@tabler/core/scss/variables" as *;
+
+// Tabler styles shared by the admin screens. Loaded only the pieces
+// these pages render; the storefront stays on Tailwind.
+// Include the sidebar only while a Tabler screen is mounted.
+.admin-tabler,
+.category-actions,
+.admin-sidebar:has(~ main .admin-tabler) {
+  --sb-accent: #2563eb;
+  --sb-accent-text: #1d4ed8;
+  --sb-accent-soft: #eaf2ff;
+  --sb-text: #334155;
+  --sb-text-strong: #14213a;
+  --sb-muted: #5d6d85;
+  --sb-hover-bg: #f1f6ff;
+  --sb-border: #e1e8f2;
+  --sb-surface: #f8faff;
+  --sb-focus: rgb(37 99 235 / 14%);
+}
+
+main:has(> .admin-tabler) {
+  background: #f6f8fc;
+}
+
+.admin-tabler {
+  --body-color: var(--sb-text-strong);
+  --secondary-color: var(--sb-muted);
+  --border-width: 1px;
+  --border-color: var(--sb-border);
+  --bg-surface: white;
+  --white: white;
+  --primary: var(--sb-accent);
+  --border-radius-pill: 999px;
+  color: var(--body-color);
+
+  @include meta.load-css("@tabler/core/scss/layout/root");
+  @include meta.load-css("@tabler/core/scss/bootstrap/containers");
+  @include meta.load-css("@tabler/core/scss/bootstrap/grid");
+  @include meta.load-css("@tabler/core/scss/bootstrap/tables");
+  @include meta.load-css("@tabler/core/scss/bootstrap/forms");
+  @include meta.load-css("@tabler/core/scss/bootstrap/buttons");
+  @include meta.load-css("@tabler/core/scss/bootstrap/card");
+  @include meta.load-css("@tabler/core/scss/props");
+  @include meta.load-css("@tabler/core/scss/ui/cards");
+  @include meta.load-css("@tabler/core/scss/ui/tables");
+  @include meta.load-css("@tabler/core/scss/ui/datagrid");
+  @include meta.load-css("@tabler/core/scss/ui/empty");
+  @include meta.load-css("@tabler/core/scss/ui/badges");
+  @include meta.load-css("@tabler/core/scss/ui/status");
+  @include meta.load-css("@tabler/core/scss/ui/alerts");
+  @include meta.load-css("@tabler/core/scss/ui/shape");
+  @include meta.load-css("@tabler/core/scss/ui/buttons");
+  @include meta.load-css("@tabler/core/scss/ui/forms");
+
+  --tblr-primary: var(--sb-accent);
+  --tblr-primary-rgb: 37 99 235;
+  --primary-lt: var(--sb-accent-soft);
+  --primary-text: var(--sb-accent-text);
+
+  .page-header {
+    display: block;
+    margin-bottom: 1.25rem;
+  }
+  .page-pretitle {
+    color: var(--sb-muted);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .page-title {
+    margin: 0;
+    color: var(--sb-text-strong);
+    font-size: 1.5rem;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+  }
+  .page-subtitle {
+    margin-top: 0.25rem;
+    color: var(--sb-muted);
+    font-size: 0.875rem;
+  }
+
+  .shape-primary {
+    background: var(--sb-accent-soft);
+    color: var(--sb-accent-text);
+  }
+  .card {
+    --card-bg: white;
+    --card-border-width: 1px;
+    --card-border-color: var(--sb-border);
+    --card-border-radius: 0.875rem;
+    --card-box-shadow: 0 1px 2px #14181f08;
+    overflow: hidden;
+  }
+  .card-header {
+    --card-cap-bg: #fff;
+    border-bottom-color: var(--sb-border);
+  }
+  .card-title {
+    color: var(--sb-text-strong);
+    font-weight: 650;
+    margin: 0;
+  }
+  .card-body + .card-body {
+    border-top: 1px solid var(--sb-border);
+  }
+
+  .table {
+    --table-bg: transparent;
+    margin-bottom: 0;
+  }
+  .table > thead > tr > th {
+    color: var(--sb-muted);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: var(--sb-surface);
+    border-bottom: 1px solid var(--sb-border);
+  }
+  .table > :not(caption) > * > * {
+    padding: 0.875rem 1rem;
+    border-bottom-color: var(--sb-border);
+  }
+  .table-hover > tbody > tr:hover > * {
+    --table-accent-hover-bg: var(--sb-hover-bg);
+  }
+  .table a {
+    color: var(--sb-accent-text);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .table a:hover {
+    color: var(--sb-accent);
+    text-decoration: underline;
+  }
+
+  .category-thumb {
+    display: flex;
+    width: 3rem;
+    height: 3rem;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: var(--sb-accent-soft);
+    border-radius: 0.75rem;
+    color: var(--sb-accent);
+    font-weight: 650;
+  }
+  // Tint only the built-in illustrations, never the uploaded photos.
+  .category-thumb > svg {
+    filter: grayscale(1) sepia(1) hue-rotate(175deg) saturate(2);
+  }
+  .category-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .category-thumb-lg {
+    width: 5rem;
+    height: 5rem;
+    border-radius: 1rem;
+    font-size: 1.25rem;
+  }
+  .category-slug {
+    margin: 0;
+    color: var(--sb-muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem;
+  }
+  .category-desc {
+    display: -webkit-box;
+    max-width: 32rem;
+    margin: 0.25rem 0 0;
+    overflow: hidden;
+    color: var(--sb-muted);
+    font-size: 0.8125rem;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .btn {
+    border-radius: 0.625rem;
+    font-weight: 600;
+  }
+  .btn-primary {
+    background-image: none;
+    --btn-color: #fff;
+    --btn-hover-color: #fff;
+    --btn-active-color: #fff;
+    --btn-disabled-color: #fff;
+    --btn-disabled-bg: var(--sb-accent);
+    --btn-bg: var(--sb-accent);
+    --btn-border-color: var(--sb-accent);
+    --btn-hover-bg: var(--sb-accent-text);
+    --btn-hover-border-color: var(--sb-accent-text);
+    --btn-active-bg: #1e40af;
+    --btn-active-border-color: #1e40af;
+  }
+  .btn-outline-secondary {
+    --btn-color: var(--sb-text);
+    --btn-bg: white;
+    --btn-border-color: #cbd5e1;
+    --btn-hover-color: var(--sb-accent-text);
+    --btn-hover-bg: var(--sb-hover-bg);
+    --btn-hover-border-color: var(--sb-accent);
+    --btn-active-color: var(--sb-accent-text);
+    --btn-active-bg: var(--sb-accent-soft);
+    background-image: none;
+  }
+  .btn-ghost-secondary {
+    color: var(--sb-muted);
+  }
+  .btn-ghost-secondary:hover {
+    color: var(--sb-text-strong);
+    background: var(--sb-hover-bg);
+  }
+
+  // The scoped root clones Tabler's palette into `.admin-tabler`; the status
+  // component looks colors up through plain variables, so mirror the few it uses.
+  .status {
+    --green: #{$green};
+    --yellow: #{$yellow};
+    --red: #{$red};
+    --blue: #{$blue};
+    --lightningcss-light: initial;
+    --lightningcss-dark: ;
+    font-weight: 500;
+  }
+
+  &.category-detail {
+    .row { --gutter-x: 1.25rem; align-items: center; }
+    .row-cards { align-items: stretch; row-gap: 1rem; margin-block: 1rem; }
+    .row-cards .card { height: 100%; }
+    .d-flex { display: flex; align-items: center; gap: .875rem; }
+    .category-slug { overflow-wrap: anywhere; }
+    .text-secondary { color: var(--sb-muted); }
+    .h2 { font-size: 1.5rem; font-weight: 600; }
+  }
+
+  .datagrid {
+    --datagrid-title-width: 9rem;
+  }
+  .datagrid-title {
+    color: var(--sb-muted);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .datagrid-content {
+    color: var(--sb-text-strong);
+  }
+
+  .form-label {
+    color: var(--sb-text);
+    font-weight: 600;
+    font-size: 0.8125rem;
+  }
+  .form-control,
+  .form-select {
+    border-color: #cbd5e1;
+    border-radius: 0.625rem;
+  }
+  .form-control:focus,
+  .form-select:focus {
+    border-color: var(--sb-accent);
+    box-shadow: 0 0 0 0.2rem var(--sb-focus);
+  }
+  .form-hint {
+    color: var(--sb-muted);
+    font-size: 0.75rem;
+  }
+  .form-check-input:checked {
+    background-color: var(--sb-accent);
+    border-color: var(--sb-accent);
+  }
+  @include meta.load-css("@tabler/core/scss/bootstrap/pagination");
+  @include meta.load-css("@tabler/core/scss/ui/pagination");
+  .pagination {
+    --pagination-active-border-color: var(--sb-accent);
+    --pagination-active-bg: var(--sb-accent);
+    --pagination-active-color: white;
+    .page-link {
+      display: grid;
+      place-items: center;
+      height: 2rem;
+      min-width: 2rem;
+      padding: 0;
+      &:disabled { opacity: .4; cursor: default; }
+    }
+  }
+}

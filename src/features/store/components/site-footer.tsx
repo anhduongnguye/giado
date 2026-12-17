@@ -1,3 +1,5 @@
+import { getStoreContacts } from "@/server/store/store.service";
+import { storeSocialLinks } from "./social-links";
 import { HomeLink } from "./storefront-scroll";
 import "@fontsource/be-vietnam-pro/400.css";
 import "@fontsource/be-vietnam-pro/600.css";
@@ -6,6 +8,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { phoneHref } from "@/features/store/contact-profile";
 import { listPublishedBlogPosts } from "@/server/blog/blog-posts.repository";
 import { CategoryLinks } from "./category-links";
 import { ConsultationForm } from "./consultation-form";
@@ -23,19 +26,22 @@ async function FooterPosts() {
             href={`/bai-viet/${post.slug}`}
             className="flex items-center gap-3.5"
           >
-            <Image
-              src={post.coverImage}
-              alt=""
-              width={76}
-              height={76}
-              className="size-16 shrink-0 rounded-xl bg-white object-cover ring-1 ring-white/20 xl:size-[70px]"
-            />
+            {post.thumbnail && (
+              <Image
+                src={post.thumbnail}
+                unoptimized={post.thumbnail.startsWith("https://")}
+                alt=""
+                width={76}
+                height={76}
+                className="size-16 shrink-0 rounded-xl bg-white object-cover ring-1 ring-white/20 xl:size-[70px]"
+              />
+            )}
             <span className="flex min-w-0 flex-col gap-1.5">
               <strong className="line-clamp-2 text-sm leading-5 font-semibold xl:text-[15px] xl:leading-[22px]">
                 {post.title}
               </strong>
-              <time className="text-xs leading-4" dateTime={post.publishedAt}>
-                {new Date(post.publishedAt).toLocaleDateString("vi-VN", {
+              <time className="text-xs leading-4" dateTime={post.created_at}>
+                {new Date(post.created_at).toLocaleDateString("vi-VN", {
                   day: "2-digit",
                   month: "2-digit",
                   year: "numeric",
@@ -79,12 +85,10 @@ function Icon({ name }: { name: keyof typeof icons }) {
   );
 }
 
-export function SiteFooter() {
-  const phone = process.env.MAKI_PHONE?.trim();
-  const email = process.env.MAKI_EMAIL?.trim();
-  const address = process.env.MAKI_ADDRESS?.trim();
-  const facebook = process.env.MAKI_FACEBOOK_URL?.trim();
-
+export async function SiteFooter() {
+  const contacts = await getStoreContacts().catch(() => null);
+  const socials = storeSocialLinks(contacts);
+  const { phone, email, address } = contacts ?? {};
   return (
     <footer className="mt-16 bg-[#970000] font-['Be_Vietnam_Pro',sans-serif] text-white [&_a]:no-underline [&_a]:transition-colors [&_a:hover]:text-amber-200">
       <div className="relative isolate overflow-hidden bg-gradient-to-b from-[#ed1804] via-[#c90003] to-[#b80002]">
@@ -132,10 +136,25 @@ export function SiteFooter() {
               >
                 Sản phẩm nổi bật →
               </HomeLink>
-              {facebook && (
-                <a className="mt-4 block" href={facebook}>
-                  Facebook ↗
-                </a>
+              {socials.length > 0 && (
+                <nav
+                  aria-label="Mạng xã hội"
+                  className="-ml-1.5 mt-2 flex items-center gap-1"
+                >
+                  {socials.map(({ label, href, Icon: SocialIcon }) => (
+                    <a
+                      key={label}
+                      href={href}
+                      target="_blank"
+                      rel="noreferrer"
+                      title={label}
+                      aria-label={label}
+                      className="grid size-8 min-w-6 place-items-center rounded focus-visible:outline-2 focus-visible:outline-white"
+                    >
+                      <SocialIcon size={18} aria-hidden="true" />
+                    </a>
+                  ))}
+                </nav>
               )}
             </section>
             <nav aria-label="Sản phẩm Maki">
@@ -159,15 +178,17 @@ export function SiteFooter() {
             </nav>
             <section>
               <h2>Hỗ trợ</h2>
-              <ul className="space-y-3.5 [&_li]:flex [&_li]:items-center [&_li]:gap-3">
-                <li>
-                  <Icon name="phone" />
-                  {phone || "Tư vấn miễn phí"}
-                </li>
+              <ul className="space-y-2 leading-5 [&_li]:flex [&_li]:items-start [&_li]:gap-2">
+                {phone && (
+                  <li>
+                    <Icon name="phone" />
+                    <a href={phoneHref(phone)}>{phone}</a>
+                  </li>
+                )}
                 {email && (
                   <li>
                     <Icon name="mail" />
-                    {email}
+                    <a href={`mailto:${email}`}>{email}</a>
                   </li>
                 )}
                 {address && (

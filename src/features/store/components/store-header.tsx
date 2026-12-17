@@ -9,13 +9,14 @@ import {
   FaTimes,
 } from "react-icons/fa";
 import { CartLink } from "@/features/cart/components/cart-link";
+import { phoneHref } from "@/features/store/contact-profile";
 import { MakiLogo } from "./maki-logo";
 import { HomeLink } from "./storefront-scroll";
 
 type StoreHeaderProps = {
-  phone: string;
-  email: string;
-  address: string;
+  phone?: string | null;
+  email?: string | null;
+  address?: string | null;
 };
 
 const navItems = [
@@ -63,31 +64,37 @@ export function StoreHeader({ phone, email, address }: StoreHeaderProps) {
             <MakiLogo />
           </a>
         </div>
-        <div className="flex-grow flex flex-col h-full">
-          <div className="h-[45px] bg-white border-b border-[#9700001a] flex items-center px-8 text-[12px] font-semibold tracking-wide">
-            <div className="flex items-center gap-2 pl-6 h-full py-2 px-8">
-              <FaEnvelope className="text-sm" />
-              <a
-                href={`mailto:${email}`}
-                className="text-stone-600 hover:text-[#cf1717] transition-colors"
-              >
-                {email}
-              </a>
+        <div className="min-w-0 flex-grow flex flex-col justify-center h-full">
+          {(email || phone || address) && (
+            <div className="flex h-[45px] items-center gap-6 border-b border-[#9700001a] bg-white px-8 text-xs font-semibold tracking-wide">
+              {email && (
+                <a
+                  href={`mailto:${email}`}
+                  className="flex min-w-0 items-center gap-2 hover:text-[#cf1717]"
+                >
+                  <FaEnvelope className="text-[15.5px] shrink-0" />
+                  <span className="truncate text-stone-600">{email}</span>
+                </a>
+              )}
+              {phone && (
+                <a
+                  href={phoneHref(phone)}
+                  className="flex shrink-0 items-center gap-2 hover:text-[#cf1717]"
+                >
+                  <FaPhoneAlt className="text-[15.5px] shrink-0 motion-safe:animate-pulse" />
+                  <span className="text-stone-600">{phone}</span>
+                </a>
+              )}
+              {address && (
+                <div className="flex min-w-0 items-center gap-2">
+                  <FaMapMarkerAlt className="text-[15.5px] shrink-0" />
+                  <span className="truncate text-stone-600" title={address}>
+                    {address}
+                  </span>
+                </div>
+              )}
             </div>
-            <div className="flex items-center gap-2 pr-6 border-r border-[#9700001a] h-full py-2 px-4">
-              <FaPhoneAlt className="text-sm motion-safe:animate-pulse" />
-              <a
-                href={`tel:${phone.replace(/\s/g, "")}`}
-                className="text-stone-600 hover:text-[#cf1717] transition-colors"
-              >
-                {phone}
-              </a>
-            </div>
-            <div className="flex items-center gap-2 px-6 border-r border-[#9700001a] h-full py-2">
-              <FaMapMarkerAlt className="text-sm" />
-              <span className="text-stone-600">{address}</span>
-            </div>
-          </div>
+          )}
           <div className="flex h-[75px] items-center justify-between bg-white pl-8 pr-0">
             <nav className="h-full" aria-label="Điều hướng chính">
               <ul className="flex h-full items-center gap-7">

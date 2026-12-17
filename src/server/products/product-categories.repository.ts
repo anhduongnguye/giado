@@ -6,15 +6,17 @@ import type {
   ProductCategory,
   ProductCategoryUpdateInput,
 } from "@/features/products/product.types";
+import { slugifyProductCategory } from "@/features/products/product-categories";
 import {
   getPrivilegedSupabaseClient,
   getSupabaseClient,
 } from "@/server/db/client";
 
 const categoryColumns =
-  "slug, name, description, priority, is_active, created_at";
+  "slug, name, thumbnail, description, priority, is_active, created_at";
 
 function toProductCategory(row: {
+  thumbnail: string | null;
   slug: string;
   name: string;
   description: string;
@@ -24,6 +26,7 @@ function toProductCategory(row: {
 }): ProductCategory {
   return {
     slug: row.slug,
+    thumbnail: row.thumbnail,
     name: row.name,
     description: row.description,
     priority: row.priority,
@@ -92,6 +95,7 @@ export async function insertProductCategory(
     .from("product_categories")
     .insert({
       slug: input.slug,
+      thumbnail: input.thumbnail,
       name: input.name,
       description: input.description,
       priority: input.priority,
@@ -108,32 +112,68 @@ export async function insertProductCategory(
   return { ok: true };
 }
 
+export async function findCategoryByThumbnail(url: string) {
+  const { data, error } = await getPrivilegedSupabaseClient()
+    .from("product_categories")
+    .select(categoryColumns)
+    .eq("thumbnail", url)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? toProductCategory(data) : null;
+}
+
 export async function updateProductCategory(
   slug: string,
   patch: ProductCategoryUpdateInput,
+  expectedThumbnail?: string | null,
 ) {
   const dbPatch: {
+    slug?: string;
+    thumbnail?: string | null;
     name?: string;
     description?: string;
     priority?: number;
     is_active?: boolean;
   } = {};
-  if (patch.name !== undefined) dbPatch.name = patch.name;
+  if (patch.thumbnail !== undefined) dbPatch.thumbnail = patch.thumbnail;
+  if (patch.name !== undefined) {
+    const current = await findProductCategoryForAdminBySlug(slug);
+    if (!current) return null;
+    dbPatch.name = patch.name.trim();
+    if (dbPatch.name !== current.name) {
+      dbPatch.slug = slugifyProductCategory(dbPatch.name);
+      if (!dbPatch.slug) throw new Error("Tên danh mục không hợp lệ.");
+    }
+  }
   if (patch.description !== undefined) dbPatch.description = patch.description;
   if (patch.priority !== undefined) dbPatch.priority = patch.priority;
   if (patch.isActive !== undefined) dbPatch.is_active = patch.isActive;
 
-  const { data, error } = await getPrivilegedSupabaseClient()
-    .from("product_categories")
-    .update(dbPatch)
-    .eq("slug", slug)
-    .select(categoryColumns)
-    .maybeSingle();
+  const base = dbPatch.slug;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    if (base && (base === "them" || attempt > 0)) {
+      dbPatch.slug = `${base.slice(0, 112).replace(/-+$/g, "")}-${crypto.randomUUID().slice(0, 6)}`;
+    }
+    let query = getPrivilegedSupabaseClient()
+      .from("product_categories")
+      .update(dbPatch)
+      .eq("slug", slug);
+    // Only replace the image that the editor actually saw.
+    if (expectedThumbnail !== undefined) {
+      query =
+        expectedThumbnail === null
+          ? query.is("thumbnail", null)
+          : query.eq("thumbnail", expectedThumbnail);
+    }
+    const { data, error } = await query.select(categoryColumns).maybeSingle();
 
-  if (error) {
-    throw new Error("Không thể cập nhật danh mục sản phẩm.", {
-      cause: error,
-    });
+    if (base && error?.code === "23505") continue;
+    if (error) {
+      throw new Error("Không thể cập nhật danh mục sản phẩm.", {
+        cause: error,
+      });
+    }
+    return data ? toProductCategory(data) : null;
   }
-  return data ? toProductCategory(data) : null;
+  throw new Error("Chưa thể tạo đường dẫn cho danh mục.");
 }

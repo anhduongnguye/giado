@@ -6,14 +6,15 @@ import type {
   OrderStatus,
 } from "@/features/orders/order.types";
 import { getPrivilegedSupabaseClient } from "@/server/db/client";
+import { type OrderScope, vietnamDay } from "./order-period";
 
 const orderColumns =
-  "id, code, status, created_at, full_name, phone, address, note, total, order_items(id, product_id, product_slug, product_name, unit_price, quantity, line_total)";
+  "id, code, status, created_at, full_name, phone, address, note, total, order_items(id, product_id, product_slug, product_name, variant_id, sku, options, unit_price, quantity, line_total)";
 
 function toAdminOrder(row: {
   id: string;
   code: string;
-  status: OrderStatus;
+  status: string;
   created_at: string;
   full_name: string;
   phone: string;
@@ -27,7 +28,10 @@ function toAdminOrder(row: {
     product_name: string;
     unit_price: number;
     quantity: number;
-    line_total: number;
+    line_total: number | null;
+    variant_id: string | null;
+    sku: string | null;
+    options: import("@/server/db/database.types").Json;
   }[];
 }): AdminOrder {
   const items: AdminOrderItem[] = row.order_items.map((item) => ({
@@ -37,13 +41,16 @@ function toAdminOrder(row: {
     productName: item.product_name,
     unitPrice: item.unit_price,
     quantity: item.quantity,
-    lineTotal: item.line_total,
+    lineTotal: item.line_total ?? item.unit_price * item.quantity,
+    variantId: item.variant_id,
+    sku: item.sku,
+    options: item.options as Record<string, string>,
   }));
 
   return {
     id: row.id,
     code: row.code,
-    status: row.status,
+    status: row.status as OrderStatus,
     createdAt: row.created_at,
     fullName: row.full_name,
     phone: row.phone,
@@ -54,10 +61,13 @@ function toAdminOrder(row: {
   };
 }
 
-export async function listOrdersForAdmin() {
-  const { data, error } = await getPrivilegedSupabaseClient()
-    .from("orders")
-    .select(orderColumns)
+export async function listOrdersForAdmin(scope?: OrderScope) {
+  let query = getPrivilegedSupabaseClient().from("orders").select(orderColumns);
+  if (scope === "today") {
+    const { start, end } = vietnamDay();
+    query = query.gte("created_at", start).lt("created_at", end);
+  } else if (scope) query = query.eq("status", scope);
+  const { data, error } = await query
     .order("created_at", { ascending: false })
     .limit(100);
 

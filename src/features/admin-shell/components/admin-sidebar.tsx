@@ -1,71 +1,71 @@
 "use client";
 
-import { LogOutIcon, PanelsTopLeftIcon, StoreIcon } from "lucide-react";
-import Link from "next/link";
 import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarGroupLabel,
-  SidebarHeader,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-} from "@/components/ui/sidebar";
-import { AdminSidebarNav } from "@/features/admin-shell/components/admin-sidebar-nav";
+  IconLayoutSidebarLeftCollapse,
+  IconLayoutSidebarLeftExpand,
+  IconMenu2,
+  IconX,
+} from "@tabler/icons-react";
+import Link from "next/link";
+import { useRef, useState } from "react";
+import { AdminSidebarNav } from "./admin-sidebar-nav";
+import "./admin-sidebar.scss";
 
 export function AdminSidebar() {
+  const [open, setOpen] = useState(false);
+  const [folded, setFolded] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const FoldIcon = folded
+    ? IconLayoutSidebarLeftExpand
+    : IconLayoutSidebarLeftCollapse;
+  const MenuIcon = open ? IconX : IconMenu2;
   return (
-    <Sidebar collapsible="offcanvas" variant="inset">
-      <SidebarHeader>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              className="h-12"
-              render={<Link href="/admin" />}
-              size="lg"
+    <div className="admin-sidebar" data-folded={folded}>
+      <aside
+        className={`navbar navbar-vertical navbar-expand-lg${folded ? " navbar-folded" : ""}`}
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && open) {
+            setOpen(false);
+            toggle.current?.focus();
+          }
+        }}
+      >
+        <div className="container-fluid">
+          <div className="navbar-brand">
+            <Link href="/admin" onClick={() => setOpen(false)}>
+              <span>Quản trị</span>
+            </Link>
+            <button
+              ref={toggle}
+              type="button"
+              className="navbar-toggler"
+              aria-label={open ? "Đóng menu" : "Mở menu"}
+              aria-controls="sidebar-menu"
+              aria-expanded={open}
+              onClick={() => setOpen(!open)}
             >
-              <span className="flex size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                <PanelsTopLeftIcon className="size-4" />
-              </span>
-              <span className="flex flex-col items-start leading-tight">
-                <span className="font-semibold">MAKI</span>
-                <span className="text-xs text-muted-foreground">Quản trị</span>
-              </span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarHeader>
-      <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel>Điều hướng</SidebarGroupLabel>
-          <AdminSidebarNav />
-        </SidebarGroup>
-      </SidebarContent>
-      <SidebarFooter>
-        <SidebarGroup className="p-0">
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton render={<Link href="/" />}>
-                <StoreIcon />
-                <span>Xem cửa hàng</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <form method="post" action="/api/v1/admin/auth/logout">
-                <SidebarMenuButton
-                  className="w-full"
-                  render={<button type="submit" />}
-                >
-                  <LogOutIcon />
-                  <span>Đăng xuất</span>
-                </SidebarMenuButton>
-              </form>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarGroup>
-      </SidebarFooter>
-    </Sidebar>
+              <MenuIcon className="icon" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="desktop-toggle"
+              aria-label={folded ? "Mở rộng thanh bên" : "Thu gọn thanh bên"}
+              aria-controls="sidebar-menu"
+              aria-expanded={!folded}
+              onClick={() => setFolded(!folded)}
+            >
+              <FoldIcon className="icon" aria-hidden="true" />
+            </button>
+          </div>
+          <nav
+            id="sidebar-menu"
+            className={`collapse navbar-collapse${open ? " show" : ""}`}
+            aria-label="Quản trị"
+          >
+            <AdminSidebarNav onNavigate={() => setOpen(false)} />
+          </nav>
+        </div>
+      </aside>
+    </div>
   );
 }

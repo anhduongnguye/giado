@@ -5,15 +5,16 @@ import {
   type OrderStatus,
 } from "@/features/orders/order.types";
 import { hasAdminSession } from "@/server/admin/admin.auth";
+import type { OrderScope } from "./order-period";
 import {
   findOrderForAdminById,
   listOrdersForAdmin,
   updateOrderStatus,
 } from "./orders.repository";
 
-export async function getAdminOrders() {
+export async function getAdminOrders(scope?: OrderScope) {
   if (!(await hasAdminSession())) return null;
-  return listOrdersForAdmin();
+  return listOrdersForAdmin(scope);
 }
 
 export async function getAdminOrderById(id: string) {

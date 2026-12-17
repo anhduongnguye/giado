@@ -1,14 +1,20 @@
+import {
+  IconArrowLeft,
+  IconExternalLink,
+  IconPencil,
+  IconShoppingBag,
+} from "@tabler/icons-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
-import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { setProductCategoryStatusAction } from "@/features/admin-product-categories/product-category-status.action";
-import { AdminPageHeader } from "@/features/admin-shell/components/admin-page-header";
-import { getAdminProductCategoryBySlug } from "@/server/admin/admin-product-categories.service";
-import { getAdminProducts } from "@/server/admin/admin-products.service";
+import "@/components/admin/admin-tabler.scss";
+import { CategoryStatusAction } from "@/features/admin-product-categories/components/category-table";
+import { CategoryThumbnail } from "@/features/products/components/category-thumbnail";
+import {
+  getAdminCategoryProductStats,
+  getAdminProductCategoryBySlug,
+} from "@/server/admin/admin-product-categories.service";
 
 export const metadata: Metadata = { title: "Chi tiết danh mục | Quản trị" };
 
@@ -18,85 +24,129 @@ async function AdminProductCategory({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [category, products] = await Promise.all([
+  const [category, stats] = await Promise.all([
     getAdminProductCategoryBySlug(slug),
-    getAdminProducts(),
+    getAdminCategoryProductStats(),
   ]);
-  if (category === undefined) redirect("/admin/dang-nhap");
-  if (!products) redirect("/admin/dang-nhap");
+  if (category === undefined || !stats) redirect("/admin/dang-nhap");
   if (!category) notFound();
-  const productCount = products.filter(
-    (product) => product.category === category.slug,
-  ).length;
+  const count = stats.get(category.slug) ?? { total: 0, active: 0 };
 
   return (
-    <Card className="max-w-3xl">
-      <CardHeader>
-        <div className="flex flex-wrap items-center gap-3">
-          <CardTitle className="text-2xl">{category.name}</CardTitle>
-          <Badge variant="outline">
-            {category.isActive ? "Đang hiển thị" : "Đang ẩn"}
-          </Badge>
+    <>
+      <div className="card mb-3">
+        <div className="card-body">
+          <div className="row align-items-center">
+            <div className="col-auto">
+              <CategoryThumbnail
+                category={category}
+                className="category-thumb category-thumb-lg"
+              />
+            </div>
+            <div className="col">
+              <h1 className="page-title">{category.name}</h1>
+              <div className="page-subtitle">
+                <span className="category-slug">
+                  /san-pham?danh-muc={category.slug}
+                </span>
+              </div>
+            </div>
+            <div className="col-auto ms-auto d-flex align-items-center">
+              {category.isActive ? (
+                <span className="status status-green">
+                  <span className="status-dot status-dot-animated" /> Đang hiển
+                  thị
+                </span>
+              ) : (
+                <span className="status status-yellow">
+                  <span className="status-dot" /> Đang ẩn
+                </span>
+              )}
+            </div>
+          </div>
         </div>
-        <p className="text-sm text-muted-foreground">
-          {category.description || "Chưa có mô tả danh mục."}
-        </p>
-      </CardHeader>
-      <CardContent className="space-y-5">
-        <dl className="grid gap-4 border-t pt-4 text-sm sm:grid-cols-2">
-          <div className="space-y-1">
-            <dt className="text-muted-foreground">Mã URL</dt>
-            <dd className="font-mono">{category.slug}</dd>
+      </div>
+
+      <div className="row row-cards">
+        <div className="col-md-7">
+          <div className="card">
+            <div className="card-header">
+              <h3 className="card-title">Thông tin danh mục</h3>
+            </div>
+            <div className="card-body">
+              <div className="datagrid datagrid-horizontal">
+                <div className="datagrid-item">
+                  <div className="datagrid-title">Mô tả</div>
+                  <div className="datagrid-content">
+                    {category.description || (
+                      <span className="text-secondary">Chưa có mô tả</span>
+                    )}
+                  </div>
+                </div>
+                <div className="datagrid-item">
+                  <div className="datagrid-title">Thứ tự hiển thị</div>
+                  <div className="datagrid-content">{category.priority}</div>
+                </div>
+                <div className="datagrid-item">
+                  <div className="datagrid-title">Mã URL</div>
+                  <div className="datagrid-content">
+                    <span className="category-slug">{category.slug}</span>
+                  </div>
+                </div>
+                <div className="datagrid-item">
+                  <div className="datagrid-title">Ngày tạo</div>
+                  <div className="datagrid-content">
+                    {new Date(category.createdAt).toLocaleDateString("vi-VN", {
+                      timeZone: "Asia/Ho_Chi_Minh",
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-          <div className="space-y-1">
-            <dt className="text-muted-foreground">Thứ tự ưu tiên</dt>
-            <dd>{category.priority}</dd>
-          </div>
-          <div className="space-y-1">
-            <dt className="text-muted-foreground">Sản phẩm đang gắn</dt>
-            <dd>{productCount}</dd>
-          </div>
-          <div className="space-y-1">
-            <dt className="text-muted-foreground">Tạo lúc</dt>
-            <dd>
-              {new Date(category.createdAt).toLocaleDateString("vi-VN", {
-                timeZone: "Asia/Ho_Chi_Minh",
-              })}
-            </dd>
-          </div>
-        </dl>
-        <div className="flex flex-wrap gap-2 border-t pt-4">
-          <Button
-            render={<Link href={`/admin/danh-muc/${category.slug}/sua`} />}
-            size="lg"
-          >
-            Chỉnh sửa
-          </Button>
-          <form action={setProductCategoryStatusAction}>
-            <input name="categorySlug" type="hidden" value={category.slug} />
-            <input
-              name="isActive"
-              type="hidden"
-              value={category.isActive ? "false" : "true"}
-            />
-            <Button size="lg" type="submit" variant="outline">
-              {category.isActive ? "Ẩn danh mục" : "Hiển thị lại"}
-            </Button>
-          </form>
-          <Link
-            className={buttonVariants({ variant: "outline", size: "lg" })}
-            href={`/san-pham?danh-muc=${category.slug}`}
-            target="_blank"
-          >
-            Xem ngoài trang
-          </Link>
         </div>
-        <p className="text-xs leading-5 text-muted-foreground">
-          Ẩn danh mục sẽ gỡ nó khỏi trang chủ và bộ lọc. Sản phẩm, đơn hàng và
-          liên kết danh mục vẫn được giữ lại; bạn có thể hiển thị lại sau.
-        </p>
-      </CardContent>
-    </Card>
+        <div className="col-md-5">
+          <div className="card">
+            <div className="card-body">
+              <div className="d-flex align-items-center">
+                <span className="shape shape-md shape-primary">
+                  <IconShoppingBag className="icon" aria-hidden="true" />
+                </span>
+                <div className="ms-3">
+                  <div className="text-secondary">Sản phẩm trong danh mục</div>
+                  <div className="h2 mb-0">{count.total}</div>
+                </div>
+              </div>
+              <div className="text-secondary mt-2">
+                {count.active} sản phẩm đang bán
+                {count.total > count.active &&
+                  ` · ${count.total - count.active} đang ẩn`}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="btn-list mt-3">
+        <Link
+          className="btn btn-primary"
+          href={`/admin/danh-muc/${category.slug}/sua`}
+        >
+          <IconPencil className="icon" aria-hidden="true" />
+          Chỉnh sửa
+        </Link>
+        <CategoryStatusAction category={category} />
+        <Link
+          className="btn btn-ghost-secondary"
+          href={`/san-pham?danh-muc=${category.slug}`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          <IconExternalLink className="icon" aria-hidden="true" />
+          Xem ngoài trang
+        </Link>
+      </div>
+    </>
   );
 }
 
@@ -106,15 +156,24 @@ export default function AdminProductCategoryPage({
   params: Promise<{ slug: string }>;
 }) {
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-6">
-      <Link
-        href="/admin/danh-muc"
-        className={buttonVariants({ variant: "link", size: "sm" })}
-      >
-        Về danh sách danh mục
-      </Link>
-      <AdminPageHeader title="Chi tiết danh mục" />
-      <Suspense fallback={<p role="status">Đang tải danh mục…</p>}>
+    <div className="admin-tabler category-detail mx-auto w-full max-w-5xl">
+      <div className="page-header">
+        <div className="row align-items-center">
+          <div className="col-auto">
+            <Link
+              className="btn btn-ghost-secondary btn-icon"
+              href="/admin/danh-muc"
+              aria-label="Về danh sách danh mục"
+            >
+              <IconArrowLeft className="icon" aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="col">
+            <div className="page-pretitle">Danh mục sản phẩm</div>
+          </div>
+        </div>
+      </div>
+      <Suspense fallback={null}>
         <AdminProductCategory params={params} />
       </Suspense>
     </div>
